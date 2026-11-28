@@ -1,0 +1,92 @@
+HSML CODING DISCIPLINE REVIEW
+Browser 0.1.5 / hsmld 0.1.3
+EARLY ALPHA - UNDER DEVELOPMENT
+
+PURPOSE AND DESIGN
+The goal is human-scale publishing: a bounded C parser, a terminal layout
+engine and a small native static-file server. Preserve the language, wire
+protocol, defaults, UI commands, existing configuration and security checks.
+No new markup or attributes. No additional runtime dependencies.
+
+ROOTS AND NECESSARY ABSTRACTIONS
+The browser uses C99, libc, POSIX terminal and signal interfaces. libcurl
+remains intentional for HTTP(S), URL resolution, DNS and native TCP connection
+establishment. Native requests and responses are formed and parsed directly in C.
+Do not replace a tested TLS library with home-made cryptography. The document
+node tree supports reflow; the styled glyph layout supports scrolling without
+reparsing. Table scratch layouts are needed for dimensions and spans. The server
+uses POSIX sockets, openat, read/write, and bounded forked workers. No external
+commands, scripting engines, GUI toolkit, database, or thread pool.
+
+CHANGES MADE
+Browser:
+* Store tag spelling in the node's own allocation; do not allocate empty attrs.
+* Attribute presence checks return a borrowed span, not a decoded allocation.
+* Printable ASCII width is constant; compute other glyph widths once per emit.
+* Exact nearest-color cube/gray computation replaces the 240-entry scan in
+  256-color mode; preserve tie ordering and emitted ANSI sequences.
+* Smaller initial scratch-cell allocations, 16-bit bounded occupancy indices,
+  linear row-group traversal, and precomputed column background lookup.
+* Refresh visited-link colors only on navigation, fragment changes and reflow.
+* Reuse one growing search buffer rather than allocate per line.
+* Preallocate from validated local file size/native Content-Length (still bounded).
+* Merge native transport include into its compilation unit, fetch.c.
+* Use signal-aware pselect for terminal input; no periodic idle wakeup.
+Server:
+* Block managed signals during worker bookkeeping; pselect atomically releases
+  them during the wait. Wake for connection or worker completion, not a timer.
+* Attempt nonblocking reads/writes directly; poll only when they would block.
+  Preserve absolute read/write deadlines and EINTR handling.
+* Remove an unused response-header argument and unused child exit status.
+
+MEASURED RESULTS (Linux container, optimized GCC builds)
+Synthetic document fixtures, nine alternating process runs per version,
+measured before the final small static-analysis cleanups,
+median wall-clock elapsed time including startup and rendering to /dev/null.
+Not a general speed guarantee; timings vary with workload, hardware, and OS.
+PASS byte-identical: many-tags
+MEDIAN many-tags: 27.91 -> 25.21 ms (-9.7% change)
+PASS byte-identical: many-colors
+MEDIAN many-colors: 33.63 -> 23.47 ms (-30.2% change)
+PASS byte-identical: table
+MEDIAN table: 22.31 -> 14.65 ms (-34.3% change)
+PASS byte-identical: plain-text
+MEDIAN plain-text: 21.39 -> 15.93 ms (-25.5% change)
+PASS byte-identical: palette-ties
+PASS byte-identical: unicode
+PASS byte-identical: sparse-table
+
+Idle observation (Linux /proc voluntary context-switch counter, 2 seconds):
+browser 0.1.4 idle voluntary context switches over 2s: 13
+browser 0.1.5 idle voluntary context switches over 2s: 0
+server 0.1.2 idle voluntary context switches over 2s: 10
+server 0.1.3 idle voluntary context switches over 2s: 0
+
+VERIFICATION
+Regular GCC builds with -Werror; Clang ASan/UBSan builds with -Werror.
+Both regular and sanitizer suites passed: browser shell/native/layout/HTTP/
+TLS-rejection/PTY/configuration; server 82 assertions and 200 malformed-request
+trials, including real browser interoperability. 1700 deterministic parser and
+layout stress trials passed under sanitizers. 84 comparisons against the previous
+browser produced identical stdout, stderr, and exit status. No new markup.
+
+REMAINING LIMITATIONS / NEXT AUDIT TARGETS
+* No claim of globally optimal code or production security. Static analyzer run
+  did not finish. Partial diagnostics prompted simpler search initialization,
+  explicit status-line length checks, a bottom-caption budget check, removal
+  of a dead assignment and clean config EOF/error handling. The full browser
+  regression and sanitizer suites were rerun after these changes. No completed
+  clean static-analysis result or physical OpenBSD test.
+* Fullscreen repaint still emits the visible screen on each action. Incremental
+  repaint or batching input could help, but needs real terminal measurements.
+* Node/tag/attribute dispatch still compares strings, and attribute values can
+  be rescanned. Avoid a large enum or indexing rewrite without profiling evidence.
+* Native network waits still check cancellation at bounded intervals; DNS and
+  TCP establishment use libcurl. Neither transport nor TLS was redesigned.
+* Fork per connection is intentionally retained for process isolation; possible
+  throughput tradeoff on high traffic. No throughput claim or prefork rewrite.
+* Server uses bounded read/write buffers rather than OS-specific sendfile APIs.
+* Existing bounded history/visited lists, per-glyph storage, and table scratch
+  layouts are deliberate simplicity/correctness tradeoffs, not proven optimal.
+* All pre-existing feature gaps remain; native HSML is plaintext. Do not expose
+  this alpha directly to the public Internet. License remains unassigned.

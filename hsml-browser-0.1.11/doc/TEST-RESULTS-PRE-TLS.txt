@@ -1,0 +1,9 @@
+HSML-browser 0.1.9 - Linux verification
+GCC C99 -O2 with -Wall -Wextra -Wpedantic -Werror: passed.
+Complete make check-all: passed, including 12 new policy assertions,
+new PTY refusal of insecure source, loopback proxy bypass and config lock.
+Clang AddressSanitizer and UndefinedBehaviorSanitizer check-all: passed.
+1200 malformed/mixed document and 500 generated-table trials: passed.
+Paired hsmld 0.1.7 regular and sanitizer checks: passed.
+Static analysis was attempted but not completed; see SECURITY-AUDIT.txt.
+Actual OpenBSD/ChromeOS device tests and production audit: outstanding.

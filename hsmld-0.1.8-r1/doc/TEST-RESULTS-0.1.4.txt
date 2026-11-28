@@ -1,0 +1,24 @@
+hsmld 0.1.4 - TEST RESULTS
+EARLY ALPHA - UNDER DEVELOPMENT
+
+Test environment: Linux, loopback, unprivileged daemon (nobody account).
+GCC C99 -Wall -Wextra -Wpedantic -Werror: PASS.
+Clang C99 -Wall -Wextra -Wpedantic -Werror: PASS.
+With actual hsml-browser 0.1.6:
+PASS: 140 assertions and 200 malformed-request trials (GCC and Clang).
+Clang AddressSanitizer and UndefinedBehaviorSanitizer:
+PASS: 140 assertions and 200 malformed-request trials.
+Staged install, version invocation and uninstall: PASS.
+
+Coverage includes static GET/HEAD regressions, invalid framing, traversal,
+private spool startup policy, exact URL-encoded data and repeated names,
+64 KiB boundary, malformed/truncated/timed-out bodies, concurrent POST,
+write failure, and default-disabled POST. The real browser PTY test opens
+a server-hosted form, cancels a review, confirms one submission, renders
+its 201 response, and refuses POST reload. Exactly one additional file
+is collected. The receiver does not echo submitted data in confirmations.
+
+Not verified: actual OpenBSD runtime and rcctl, disk-full/power-loss
+recovery, public network operation, native TLS, file uploads, aggregate
+storage quotas, complete form parity, or a comprehensive security audit.
+Use only non-confidential test data over loopback or a private SSH tunnel.

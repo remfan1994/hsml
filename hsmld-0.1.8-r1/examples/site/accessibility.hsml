@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>HSML language and access example</title></head>
+<body>
+<h1>Read and publish without color or a mouse</h1>
+<p>Use <b>links</b> and <b>form 1</b> in the line reader.</p>
+<h2>Text in different writing systems</h2>
+<ul>
+<li lang="fr">French: caf&#233;</li>
+<li lang="el">Greek: &#917;&#955;&#955;&#940;&#948;&#945;</li>
+<li lang="ru">Russian: &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</li>
+<li lang="ja">Japanese: &#26085;&#26412;&#35486;</li>
+<li lang="zh">Chinese: &#20013;&#25991;</li>
+<li lang="ar" dir="rtl">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</li>
+<li lang="he" dir="rtl">&#1513;&#1500;&#1493;&#1501;</li>
+<li lang="hi">Hindi: &#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</li>
+</ul>
+<p>Right-to-left display and shaping are still incomplete in the alpha reader.</p>
+<h2>Data table</h2>
+<table border="1"><caption>Reading choices</caption>
+<tr><th scope="col">Mode</th><th scope="col">Purpose</th></tr>
+<tr><td>Plain line</td><td>Sequential reading</td></tr>
+<tr><td>Fullscreen</td><td>Visual navigation</td></tr>
+</table>
+<h2>Sample form</h2>
+<p>This example has no submit button or receiving service; it is for editing practice.</p>
+<form method="post"><fieldset><legend>Practice</legend>
+<label for="question">Your question:</label><input type="text" name="q" id="question">
+<p><input type="checkbox" name="reply" id="reply"><label for="reply">Request a reply</label></p>
+<input type="reset" value="Reset practice fields">
+</fieldset></form>
+<p><a href="about.hsml">Read about HSML</a>.</p>
+</body></html>

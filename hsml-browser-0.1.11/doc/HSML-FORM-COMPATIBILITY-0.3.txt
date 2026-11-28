@@ -1,0 +1,103 @@
+HSML HISTORICAL FORM COMPATIBILITY - DRAFT 0.3
+EARLY ALPHA - UNDER DEVELOPMENT
+Browser 0.1.8 / hsmld 0.1.6
+
+1. Historical authority and scope
+Independent implementation target: HTML 2.0, HTML 3.2, HTML 4.01 and
+historical form-based file upload. No new tags or invented attributes,
+author CSS, client scripting, applets, or application framework.
+https://www.rfc-editor.org/rfc/rfc1866.html#section-8
+https://www.rfc-editor.org/rfc/rfc1867.html
+https://www.w3.org/TR/2018/SPSD-html32-20180315/
+https://www.w3.org/TR/html401/interact/forms.html
+Modern browser support is tracked in HSML-REFERENCE-0.2.txt; no new
+external-browser tests were executed. This is not full HTML parity.
+
+2. Behavior register (I implemented at stated scope, P partial, D deferred)
+form            I   Control ownership, action, GET/POST and encoding
+text/password   I   One-line input; masked password; maxlength; POST only
+textarea        P   Live rows/cols preview; line-based replacement editor
+checkbox/radio  I   Toggle; named radio exclusivity; initial checked value
+select/option   I   Single/multiple selections, initial/default choices
+optgroup        I   Group labels in chooser, disabled group inheritance
+label           P   Explicit/implicit associations; access-key activation;
+                    label text is not an independent pointer control
+fieldset/legend P   Grouping, conservative disabled-fieldset inheritance
+button          I   Submit/reset; ordinary buttons inert without scripting
+hidden          I   Included in review and encoded data, not in page focus
+file            P   Explicit regular-file selection, bounded multipart;
+                    accept is not enforced, no graphical file chooser
+image           D   Image coordinate submission not implemented
+isindex         I   Historical unnamed encoded GET query, including HEAD
+
+3. Interaction
+Tab/Shift-Tab and link-navigation keys traverse controls and links.
+Positive tabindex precedes ordinary document order; negative is skipped.
+ASCII Alt+accesskey activates a supported control or its label, unless a
+custom binding takes precedence. Enter activates selected controls.
+Space toggles radio/checkbox. Controls show live values in the document,
+including inside tables; resizing preserves the active model and focus.
+Escape/commands retain the editor-style interface. The forms command
+lists forms; form NUMBER opens the separate numbered editor, also
+available in line mode. Textarea uses line replacement; a lone period
+ends entry. Reset restores defaults and clears selected file snapshots.
+Navigation/reload may discard unsubmitted values. Passwords are masked
+in display/review and are not accepted by GET. Review and explicit
+confirmation are always required before network submission.
+
+4. Historical attribute and successful-control rules
+Implemented at the described scope: action, method, enctype, name, type,
+value, checked, selected, size, maxlength, rows, cols, multiple, disabled,
+readonly, id, for, label, tabindex, accesskey, prompt, and BASE href.
+Dimensions are character-cell approximations. Relative actions and links
+resolve against the first recognized BASE href. GET defaults apply;
+missing action uses the document/base address in the historical profile.
+Only UTF-8/ASCII-compatible encoding is supported; target other than
+_self is rejected. Other historical attributes (including accept and
+some align and legacy sizing semantics) still need a conformance audit.
+Modern-only form features such as pattern/required are not part of this
+phase. Placeholder preview from the earlier release is not a new HSML
+requirement.
+
+Submit only successful controls in document order: omit unnamed,
+disabled, reset, ordinary button and unselected checkbox/radio controls;
+include named readonly and hidden controls, empty values, checked and
+selected controls, and the activated named submit control. Repeated
+names are preserved. Unimplemented image-coordinate submission is not
+available. Nested forms and exceeded model limits fail rather than
+submit silently truncated data. A single text field without a submit
+control supports implicit submission under the restricted model.
+
+5. Transmission and collection
+GET uses a query; POST uses application/x-www-form-urlencoded or the
+restricted multipart/form-data profile in HSML-TRANSFER-REFERENCE-0.4.txt.
+Native and HTTP(S) form requests use explicit reader confirmation;
+redirects and POST replay are refused. POST confirmation reload is
+refused; confirmation is excluded from URL-only history.
+The hsmld receiver remains opt-in and restricted to literal loopback
+POST /submit. It stores private .txt or .mime records, never runs a
+script or extracts client filenames. GET has static semantics.
+Native HSML is plaintext. The browser accepts forms only for HTTPS or
+literal loopback HTTP/HSML. Use test data only. No public collection.
+
+6. File selection and limits
+A document cannot choose a local file by supplying value=. The reader
+chooses a local regular file; the final path component cannot be a
+symlink. The browser reads a bounded snapshot and submits those bytes,
+not a subsequent version of the file. Only basename and byte count
+appear in review; the full local path is not transmitted. Blank path
+clears selection. Unsupported names, oversized selections and failed
+reads are refused; the previous selection is retained on failure.
+Limits: 64 forms, 256 controls, 1024 choices per document; 8192-byte
+fields; 64 KiB URL-encoded body/review, 1 MiB total selected files per
+document and 1 MiB complete multipart body including framing. Large
+files may therefore need to be smaller than 1 MiB. The server has
+64 MiB/1024-record default aggregate quota shared across both encodings.
+
+7. Outstanding compatibility
+Image buttons, frame targets, exact graphical form layout, full cursor-
+based multiline editing, complete access-key/label/fieldset rules,
+other character encodings, arbitrary historical multipart variants and
+all remaining attributes. Native encrypted transfer and dynamic GET
+processing remain outstanding; neither is silently emulated. See
+HSML-PARITY-AUDIT-0.2.txt for the wider restoration register.

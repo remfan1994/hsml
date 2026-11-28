@@ -1,0 +1,10 @@
+hsmld 0.1.7 - Linux verification
+GCC C99 -O2 with -Wall -Wextra -Wpedantic -Werror: passed.
+Paired check-pair with hsml-browser 0.1.9: 188 assertions and 200
+malformed-request trials passed.
+check-storage-failure: file-sync failure returned 500 without record;
+directory-sync failure returned 500 with published record retained.
+Clang AddressSanitizer and UndefinedBehaviorSanitizer paired tests and
+both storage fault-injection cases passed.
+Static analyzer warning inspected; no independent audit or production
+security claim. Native TLS and actual OpenBSD testing remain outstanding.

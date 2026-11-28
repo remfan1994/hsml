@@ -1,0 +1,2 @@
+PASS UTF-8 document bytes, BOM handling, locale diagnostics, labelled plain rendering
+PASS plain PTY session, numbered forms, Unicode entry, password masking, cancellation, no ANSI

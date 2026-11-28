@@ -1,0 +1,30 @@
+hsmld-0.1.2 - TEST RESULTS
+EARLY ALPHA - UNDER DEVELOPMENT
+
+Linux container; GCC C99 build and Clang syntax check, warning-free.
+PASS: 68 assertions and 200 malformed-request trials with the matching
+      HSML-browser 0.1.4 (HSML_BROWSER environment variable).
+PASS: reject HTTP/1.0, HTTP/1.1 and superseded HWTP/1.0 framing.
+PASS: default TCP 48780, hsml://localhost/ and uppercase HSML://,
+      with a separate independent HTTP server running simultaneously.
+PASS: staged install and uninstall.
+No sanitizer build, actual OpenBSD service test or public-network
+security audit for this rename. Native HSML remains plaintext.
+
+hwmld 0.1.1 - TEST RESULTS
+EARLY ALPHA - UNDER DEVELOPMENT
+
+Executed in Linux container, not actual OpenBSD.
+PASS: GCC C99 build, -Wall -Wextra -Wpedantic, no warnings.
+PASS: Clang C99 syntax/warning check.
+PASS: HWML_BROWSER=/absolute/path/to/hwml-browser make check
+      67 assertions and 200 malformed-request trials, including actual
+      HWML-browser 0.1.3 native delivery, IPv6 loopback, rejection of HTTP/1.0
+      and HTTP/1.1, directory handling, traversal and symlink protection,
+      request bounds, concurrency, timeout and shutdown.
+PASS: default-port server at 48780, browser hwtp://localhost/, and
+      independent HTTP server running simultaneously. An HTTP request
+      to the HWTP listener received HWTP/1.0 505, not an HTTP page.
+
+No sanitizer build, actual OpenBSD service operation, or public Internet
+security audit performed for this release. Native HWTP is plaintext.

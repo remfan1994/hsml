@@ -1,0 +1,372 @@
+hsmld 0.1.8-r1 (executable 0.1.8)
+EARLY ALPHA - UNDER DEVELOPMENT
+
+SOURCE AUDIT - START HERE
+-------------------------
+Read AUDIT-TOUR.txt for a guided walk through actual execution paths,
+security boundaries, open risks, dependencies and independent checks.
+SOURCE-MAP.txt points to the exact functions in this source package.
+The human-scale principle applies to source code too. This release adds
+native TLS, with standard libraries and a separate hsmls:// scheme.
+TLS-SETUP.txt documents operation and certificate provisioning.
+Auditability and TLS are not production security certifications.
+
+Published by ThatIAm.vip
+
+PUBLIC IMPLEMENTATION AND ACCESS
+--------------------------------
+HSML-PUBLIC-IMPLEMENTATION-0.1.txt is the public-facing draft profile;
+HSML-ACCESSIBILITY-0.1.txt describes existing syntax, tested access and
+international language limitations. REPRODUCE.txt provides independent
+review/test instructions. LICENSE-STATUS.txt and IALA-3-CANDIDATE.txt
+record the proposed, not yet adopted, licensing choice.
+
+PURPOSE
+-------
+hsmld is the native HSML/1.0 server for Human Scale Markup
+Language. It serves traditional HTML and HSML files byte-for-byte and
+never accepts ordinary HTTP. The paired native client is hsml-browser 0.1.11. Server code is unchanged.
+Static serving remains the default; an explicit -s option enables local
+form collection.
+No new markup tags or attributes are introduced. Existing httpd remains
+responsible for ordinary browsers. Both may serve the same public files.
+
+QUICK START (LINUX / BSD)
+-------------------------
+Requirements: C99 compiler, make, POSIX sockets and Unix filesystem
+interfaces, and the system OpenSSL or LibreSSL development library
+(-lssl -lcrypto; on Debian install libssl-dev). Python 3 and the openssl
+command are needed for TLS tests; neither is needed to run hsmld.
+
+    make
+    make check
+    ./hsmld --version
+    ./hsmld -r examples/site
+
+Use an ordinary non-root account. In another terminal:
+
+    hsml-browser hsml://localhost/
+    hsml-browser hsml://localhost/traditional.hsml
+
+Default TCP port 48780; no port needs to be written in a native URL.
+The port is configurable. Ctrl+C stops the listener and workers.
+
+    ./hsmld -r /path/to/public-site -p 48782
+    hsml-browser hsml://localhost:48782/en/
+
+Files are read each request. No rebuild or restart for document edits.
+Prefer atomic rename when publishing. Never serve a home directory,
+private repository, or system root. All non-hidden regular files under
+the trusted root may be public; exclude backups and private files.
+
+INSTALLATION
+------------
+As root (installation only, not service execution):
+
+    make install
+
+Installs /usr/local/sbin/hsmld and its section 8 manual.
+Use PREFIX and DESTDIR to change the installation paths. For a personal
+installation:
+
+    make PREFIX="$HOME/.local" install
+    "$HOME/.local/sbin/hsmld" -r examples/site
+
+To uninstall only the installed binary and manual:
+
+    make uninstall
+
+Use the same PREFIX/DESTDIR used for installation. This does not delete
+website documents, users, or separately installed service definitions.
+
+SERVER OPTIONS
+--------------
+    -r ROOT     Required document directory.
+    -a ADDRESS  Numeric IPv4 or IPv6 address (default 127.0.0.1).
+    -p PORT     TCP port 1..65535 (default 48780 plaintext, 48781 TLS).
+    -C FILE     PEM certificate chain; requires -K.
+    -K FILE     Private PEM key; requires -C; see TLS-SETUP.txt.
+    -n N        Concurrent worker limit 1..64 (default 16).
+    -t SECONDS  Total handshake/request-read deadline 1..120 (default 10).
+    -w SECONDS  Total response-write deadline 1..600 (default 30).
+    -s DIR      Enable POST /submit to a private directory (loopback only).
+    -Q BYTES    Maximum aggregate stored bytes (default 67108864).
+    -M FILES    Maximum aggregate records (default 1024).
+    -q          Suppress per-request status logs, not startup/errors.
+    --help      Command help.
+    --version   Version and development status.
+    --about     Project information and Bloodguilt Curse warning.
+
+Example with a different loopback port:
+
+    ./hsmld -r /var/www/hsml -p 48781 -n 8
+
+The default is local-only. -a 0.0.0.0 listens on all IPv4 interfaces;
+-a :: listens on all IPv6 interfaces (IPv6-only). Do not expose the
+alpha server directly to the Internet. hsml:// is plaintext; hsmls://
+requires -C and -K. See TLS-SETUP.txt for safe local testing.
+
+DOCUMENT DELIVERY
+-----------------
+* GET and HEAD by default; optional POST /submit. HSML/1.0 only,
+  one request per connection.
+* Directory URLs use index.hsml first, index.html if index.hsml is absent.
+  An existing but unreadable/invalid index.hsml is not bypassed.
+* Directory paths without a trailing slash redirect to a slash URL,
+  preserving the query. The server never uses Host to construct redirects.
+* .hsml, .html and .htm are served as text/hsml; charset=UTF-8.
+* UTF-8 is the HSML document encoding; non-UTF-8 files are not converted.
+* Other recognized file types include text, common images/audio/video,
+  EPUB, PDF, and archives. Unknown types are application/octet-stream.
+* Query strings do not select files or trigger programs.
+* No directory index listing, CGI, templates, PHP, database,
+  remote shell, WebSocket or proxy function.
+* Content-Length, Content-Type, Date, Connection: close. No HTTP
+  content security policy is needed for native rendering; the browser
+  does not execute scripts or CSS. This is not a markup validator.
+* Files are not compressed, transformed, or injected with notices.
+  The Bloodguilt Curse warning is in --about, not visitors' documents.
+
+OPTIONAL FORM COLLECTION (EXPERIMENTAL)
+--------------------------------------
+This is one receiving policy, not a requirement on the HSML markup
+language or all HSML servers. The old static-only operation is unchanged.
+For a local trial, create a NEW directory outside all served trees:
+
+    mkdir -m 700 "$HOME/.hsmld-inbox"
+    ./hsmld -r examples/site -s "$HOME/.hsmld-inbox"
+
+In another terminal, with hsml-browser 0.1.10 installed:
+
+    hsml-browser hsml://127.0.0.1/forms.hsml
+
+Tab to a control, Enter to edit or submit, and confirm the submission.
+Alternatively press Esc and type form 1 for the numbered editor. The browser will show a confirmation page.
+Use 127.0.0.1, not localhost, for the current browser's plaintext form
+policy. The IPv6 equivalent is hsml://[::1]/forms.hsml with -a ::1.
+Inspect collected files using ls and editor or cat:
+
+    ls -l "$HOME/.hsmld-inbox"
+
+Example author markup:
+
+    <form action="/submit" method="post">
+    <input name="message">
+    <input type="submit" value="Send">
+    </form>
+
+Exactly POST /submit is accepted. GET/HEAD and query strings still have
+static file-serving semantics; GET does not write anything. Other POST
+paths, query-bearing POST targets and unsupported encodings are refused.
+The endpoint has no route table, shell commands, dynamic templates or CGI.
+An administrator must select the spool with -s; a document cannot choose
+where files are written. The directory must already exist, be owned by
+the effective service user, have mode 0700, and be disjoint from the
+public document root (neither equal to nor an ancestor/descendant of it).
+Do not place it within any other service's document root either. Do not
+move the directories into one another or share files by hard links.
+Ancestor inspection must be permitted by local directory permissions.
+
+Ordinary application/x-www-form-urlencoded is accepted (no parameters),
+with a unique decimal Content-Length of 0 through 65536 bytes. The
+encoded body is syntax-checked and stored verbatim in one private
+submission-*.txt file per successful submission, mode 0600. Repeated
+names, empty values and order are preserved. Values are still URL-encoded;
+no decoded copy is stored. The server validates UTF-8 directly while
+checking percent-encoded bytes. No field/schema validation is provided.
+Raw control bytes, invalid escapes, NUL, invalid UTF-8, forbidden C0/C1
+controls, DEL and malformed name=value pairs are rejected.
+
+The restricted multipart/form-data profile accepts up to 1 MiB total
+body bytes. See examples/site/upload.hsml. Each successful upload is
+stored as a mode-0600 submission-*.mime file with Content-Type and
+Content-Length headers followed by the exact body. Filenames supplied
+by the reader are never used as paths or automatically extracted.
+See transfer reference 0.5 for the supported MIME grammar.
+
+Files are written to a hidden exclusive temporary file, synced and
+published under a unique name without replacing existing files. A
+successful collection returns HSML/1.0 201 Created with a static markup
+confirmation that never reflects submitted text. Storage failure returns
+500. If the connection fails after collection, a submission can exist
+without a delivered receipt; there is no exactly-once guarantee, no
+automatic retry and no replay by browser reload. Hidden temporary files
+may remain after abrupt termination; remove them only while stopped.
+The file contents are synced before publication and the spool directory
+is synced before reporting success. A directory sync failure returns 500
+with an already-published record retained; inspect before manually retrying.
+Hardware, filesystem and crash-collector behavior remain OS-dependent.
+
+The receiver requires an exact 127.0.0.1 or ::1 listener and refuses
+startup otherwise, including TLS mode. There is no client authentication.
+Plaintext has no encryption; TLS does not encrypt stored records. Use test
+data only, not passwords, personal details or confidential submissions.
+Any local process able to reach the port can submit. Do not expose it via
+public tunnels or proxies. Aggregate collection defaults to 64 MiB
+and 1024 files; -Q and -M change these limits with -s. A private lock
+serializes quota checking and publication across workers; 507 means
+collection full. All regular files (including stale temp files) count,
+except the validated lock file. Deleting records frees capacity. An OS
+filesystem quota and space monitoring are still advisable. This is an alpha, not a public contact service.
+
+To enable the optional receiver on OpenBSD, create a separate spool as
+root and assign it to the existing dedicated account:
+
+    install -d -o _hsmld -g _hsmld -m 700 /var/spool/hsmld
+    rcctl set hsmld flags -r /var/www/hsml -a 127.0.0.1 -p 48780 -s /var/spool/hsmld
+    rcctl restart hsmld
+
+The service script defaults to static-only. Remove -s from its flags to
+disable collection without deleting previously received files.
+
+BOUNDS AND SECURITY
+-------------------
+The server refuses root execution. It is read-only by default and runs
+with the permissions of its service account. With -s only the private
+submission spool is written by the implementation. A fixed maximum number of child
+processes handle one client each. A parent accepts connections, reaps
+workers and stops them on SIGTERM or SIGINT. No thread pool or external
+commands are involved. It uses a bounded 16 KiB header buffer, at most
+100 header fields, a 4096-byte request target, and a 256 MiB file limit.
+Slow requests (including POST bodies) and stalled socket writes are
+limited by absolute deadlines.
+A file too large to serve is rejected. Range and conditional requests
+are not implemented; ordinary GET returns the full representation.
+Malformed or ambiguous requests, non-ASCII header values, surplus
+bytes already buffered with a request, nonzero GET/HEAD bodies, repeated
+Content-Length, Transfer-Encoding, obsolete folded headers, and missing
+or duplicate Host are rejected. Unsupported methods return 405 for
+otherwise valid requests. POST is accepted only at the explicitly
+enabled endpoint. The server does not maintain persistent connections.
+
+The path is percent-decoded once. Encoded slash/backslash, invalid
+escapes, controls, dot segments and hidden entries are rejected.
+Directories and files are opened relative to the document-root descriptor
+with openat and O_NOFOLLOW. Symlinks are not served and non-regular files
+are rejected. A local publisher must still be trusted: hard links and
+mounted filesystems inside the root can expose other files. Avoid sharing
+an account with other applications, writable publication roots, or
+network filesystems that can stall. This is not a chroot or OS sandbox.
+Root and setuid/setgid execution are refused. Conventional core dumps are
+disabled; worker request-body buffers are wiped before release. There is no
+authentication. These measures do not provide process-memory isolation.
+All served files must be intentionally public.
+
+This is early alpha, not a hardened production HSML stack. Worker and
+request bounds are not DDoS protection. For remote development, keep the listener on loopback and use SSH
+port forwarding, a dedicated unprivileged account, a read-only
+publication directory and an isolated host or VM. Privilege separation beyond the service user,
+chroot/pledge/unveil integration, access control, virtual hosting,
+rate limiting and range requests are not implemented. Do not use the
+server for secrets, private accounts or high-risk workloads.
+
+OPENBSD SERVICE (DRAFT, NOT EXECUTED ON OPENBSD)
+-----------------------------------------------
+Use root only for account, installation and rcctl administration.
+Check whether _hsmld already exists; create a dedicated system account
+with an unused UID/GID, the daemon login class and a nologin shell.
+For example, after checking local account policy:
+
+    groupadd _hsmld
+    useradd -g _hsmld -L daemon -d /var/empty -s /sbin/nologin _hsmld
+
+If using explicit numeric IDs, select unused IDs per local policy.
+Do not reuse an unrelated service account. Use a root-owned publication
+root readable by _hsmld, not writable by it:
+
+    install -d -m 755 /var/www/hsml
+    install -m 644 examples/site/*.hsml /var/www/hsml/
+    make install
+    install -m 555 contrib/openbsd/hsmld /etc/rc.d/hsmld
+    rcctl enable hsmld
+    rcctl set hsmld flags -r /var/www/hsml -a 127.0.0.1 -p 48780
+    rcctl start hsmld
+    rcctl check hsmld
+
+Check for an existing listener before selecting a port. Existing httpd,
+relayd and web terminal services must not be displaced. Choose a free
+port such as 48781 if 48780 is already in use. Restart after changing flags.
+Logs go through logger at daemon.info, and request paths/query strings
+are not logged by hsmld. The rc script uses rc_bg=YES and rc_reload=NO.
+
+    rcctl restart hsmld
+    rcctl stop hsmld
+    rcctl disable hsmld
+
+After disabling, remove the rc script manually if uninstalling. The
+standard make uninstall target intentionally does not edit /etc/rc.d.
+
+COEXISTENCE WITH HTTPD AND REMOTE TESTING
+----------------------------------------
+The native HSML server does not speak HTTP. Do not replace existing
+httpd or HTTPS relayd configuration. Keep existing ports 80 and 443
+unchanged. hsmld uses TCP 48780 by default. Verify it is available.
+If another service uses that port, choose a different port with -p and
+include that port in the matching hsml:// or hsmls:// URL. Native TLS
+uses 48781 by default; see TLS-SETUP.txt for certificate flags.
+For development from a remote machine, use a local SSH tunnel:
+
+    ssh -N -L 48780:127.0.0.1:48780 user@your-vps
+    hsml-browser hsml://localhost/
+
+Run the browser command in another local terminal. Do not expose the
+alpha server directly to the Internet. HTTP reverse proxies cannot
+interpret the native wire protocol. Native TLS is available using -C/-K.
+No certificate files or HTTP proxy configuration are installed by this package.
+
+TESTING
+-------
+    make check
+    make check-pair HSML_BROWSER=/absolute/path/to/hsml-browser
+    make check-storage-failure
+    make check-tls HSML_BROWSER=/absolute/path/to/hsml-browser
+
+The tests run on loopback with temporary documents. When invoked as
+root, the test harness starts the daemon under the nobody account;
+that account must be able to traverse the directory holding the binary.
+The check-pair target requires an executable browser and exercises real
+HSML retrieval, form submission, cancellation, reload and history.
+Unlike the shorter make check, it cannot silently skip the browser.
+The storage-failure target builds a disposable test-only binary that
+injects file and directory fsync failures. Never install that binary.
+See doc/TEST-RESULTS.txt for what was actually tested in this release.
+
+PROJECT STATUS
+--------------
+Early alpha. The renamed HSML reference is included in doc/. Native delivery is
+defined in doc/HSML-TRANSFER-REFERENCE-0.6.txt. No new markup. Native TLS is implemented; additional form processing
+and further server features must be justified
+and tested. The source package does not assign a new project license;
+the exact license text is pending the publisher's decision. See
+LICENSE-STATUS.txt and IALA-3-CANDIDATE.txt.
+
+MIGRATING FROM HWML/HWTP
+-----------------------
+Stop and disable the old hwmld service before starting hsmld on the same
+TCP port. Install the new binary and rc script, and create _hsmld or
+explicitly configure a suitable existing unprivileged account. Preserve
+your document root if desired: set -r to its actual path. Rename .hwml
+files and their internal links to .hsml, or use .html. Old hwtp:// clients
+and HWTP/1.0 requests are not supported. Use the matching hsml-browser.
+Do not alter httpd or relayd. No old files or service accounts are deleted
+automatically.
+
+CODING DISCIPLINE
+-----------------
+See doc/CODING-DISCIPLINE.txt for the review, measurements and remaining limits.
+The parent waits for actual socket activity or child completion with pselect.
+
+CURRENT RESTORATION AUDIT
+See doc/HSML-PARITY-AUDIT-0.2.txt for verified coverage and open gates.
+
+SOURCE COMMENT REVISION -r1
+---------------------------
+The preceding comment-only revision added explanations in every production
+C file and header. Its historical test results are in doc/SOURCE-COMMENT-AUDIT.txt.
+This release changes behavior; see doc/SECURITY-AUDIT.txt for current results.
+
+CURRENT TLS VERIFICATION
+------------------------
+See TLS-SETUP.txt, AUDIT-TOUR.txt section 12, doc/TEST-RESULTS.txt and
+doc/TLS-SECURITY-REVIEW.txt. Older audit reports describe their original
+releases, not current transport availability.

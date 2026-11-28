@@ -1,0 +1,11 @@
+PASS byte-identical: many-tags
+MEDIAN many-tags: 32.57 -> 34.20 ms (5.0% change)
+PASS byte-identical: many-colors
+MEDIAN many-colors: 29.78 -> 29.19 ms (-2.0% change)
+PASS byte-identical: table
+MEDIAN table: 16.15 -> 15.79 ms (-2.2% change)
+PASS byte-identical: plain-text
+MEDIAN plain-text: 17.53 -> 17.29 ms (-1.4% change)
+PASS byte-identical: palette-ties
+PASS byte-identical: unicode
+PASS byte-identical: sparse-table

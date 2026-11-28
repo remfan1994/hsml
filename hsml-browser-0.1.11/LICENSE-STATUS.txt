@@ -1,0 +1,44 @@
+HSML RELEASE PERMISSIONS - PUBLISHER DECISION REQUIRED
+
+The existing project source and independently authored specifications have
+not yet been expressly placed under an adopted project license in the
+HSML conversation. Source availability alone is not a license. Do not
+represent this draft package as an OSI-approved open-source release or as
+an unrestricted redistribution grant until the rights holder settles it.
+
+The proposed choice is the publisher's existing Insha-Allah License
+Agreement version 3. IALA-3-CANDIDATE.txt is the complete unmodified
+iala3.txt supplied by the publisher in the file library (Nov 13, 2026).
+SHA-256: 0e538c9a51f8af8aec8fbdb6d911498b962a23abb52a50ad8994160979a527a8
+This is a proposal for review, NOT an operative HSML license notice. The
+text contains an expansive permission/nonassertion provision. Legal effect
+in all jurisdictions and patent/third-party rights are not guaranteed;
+OSI approval has not been established. Do not assign an SPDX identifier
+or claim third-party approval. A conventional permissive approved license
+could be considered by the publisher as a separate alternative if desired.
+
+Proposed scope, if expressly approved by the rights holder: original HSML
+browser/server source, tests, example pages, documentation and specification
+text, with permission for independent implementations and translations.
+Before activation, confirm rights ownership/contributions, add the exact
+license notice to each distribution and specification, identify versions
+and archive the release. Retain third-party notices where applicable.
+
+DEPENDENCY AND PROVENANCE RECORD
+  Browser: C99/POSIX implementation and separately installed libcurl.
+  Server: C99/POSIX implementation and system SSL/crypto (OpenSSL or
+  LibreSSL depending on platform). Dependencies retain their own licenses.
+  Tests: Python 3 standard library, shell, OpenSSL CLI, optional Clang
+  sanitizers and optional local Chromium probe. None is bundled as a runtime
+  engine. Test certificates are disposable and not distributed.
+  Historical HTML and form specifications guide behavior; the HSML
+  reference is independently worded. Do not relicense other people's code,
+  standards text, patents, trademarks, or user documents under IALA.
+  https://curl.se/docs/copyright.html
+  https://www.openssl.org/source/license.html
+  https://www.libressl.org/
+  https://opensource.org/licenses
+
+Next action: the publisher expressly approves the exact IALA v3 text and
+scope or chooses a different license. This notice must be replaced with a
+clear operative license notice before representing the materials as licensed.

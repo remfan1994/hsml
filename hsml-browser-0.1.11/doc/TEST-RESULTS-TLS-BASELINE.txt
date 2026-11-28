@@ -1,0 +1,77 @@
+HSML NATIVE TLS SECURITY REVIEW
+Browser 0.1.10 / Server 0.1.8 | EARLY ALPHA - UNDER DEVELOPMENT
+
+Baseline: hsml-browser 0.1.9-r1 and hsmld 0.1.7-r1. Both original
+archives and previous tour/map checksums matched before modification.
+
+DESIGN
+The secure scheme is hsmls:// (default port 48781); existing hsml://
+remains plaintext (48780). One listener mode per hsmld process, no
+protocol sniffing, STARTTLS, application early data, or silent downgrade.
+HSML/1.0 application framing, HTML-only restrictions, restoration freeze,
+existing bounds and static read-only default are retained. The new scheme
+and port are project design decisions, not registered assignments.
+
+The browser uses the existing libcurl CONNECT_ONLY API over an internally
+constructed HTTPS connection address, without sending HTTP. It verifies
+both peer chain and the URL identity, sets TLS 1.2 minimum, disables
+HTTP ALPN and bypasses proxies. It reads before polling to account for
+buffered TLS bytes. Native redirects cannot downgrade from HSMLS. The
+locally selected HSML_CA_FILE is a CA bundle override, not an insecure
+mode. The ordinary HTTPS path also has explicit TLS 1.2 minimum now.
+
+The server uses standard SSL/crypto libraries (-lssl -lcrypto). Its
+existing C file has a small worker-owned connection object with optional
+SSL. Key/certificate loading happens before listening; the private key
+is opened once outside the root and checked for mode, regular-file type,
+service ownership, final symlink and hard-link policy. TLS context
+minimum version, ECDHE AEAD TLS 1.2 suites, default TLS 1.3 suites and
+library-specific session/renegotiation options are documented in source.
+TLS handshake and request share a deadline; socket WANT_READ/WANT_WRITE
+honor the TLS library's direction, and writes preserve buffer arguments
+on retry. Response writes and best-effort close_notify are separately
+bounded. No fallback after failed handshake. No TLS dependency is vendored.
+
+The form source/destination rules preserve explicit confirmation, prevent
+public-page-to-literal-loopback submissions and refuse encrypted-source
+to plaintext submission. Native TLS supports both encodings, but the
+built-in spool stays literal-loopback-only even in TLS mode. This is a
+conservative deployment decision; TLS does not authorize clients.
+
+VERIFICATION
+Regular GCC builds with -Werror, full browser regression, paired server
+regression (188 assertions, 200 malformed requests), 20 form source and
+destination checks, storage sync fault injection, 36 native TLS assertions.
+The TLS assertions include actual native browser requests and forms,
+large TLS records, IP/DNS SAN verification, untrusted/wrong/expired
+certificates, unsafe key paths and modes, key mismatch, old-version
+rejection (client or server policy), TLS 1.2 and 1.3 interoperability,
+no plaintext fallback, no automatic downgrade, default port 48781,
+handshake timeout, binary multipart data and no POST replay.
+
+Clang AddressSanitizer and UndefinedBehaviorSanitizer builds with -Werror
+ran the entire browser, paired server, TLS and storage-failure suites.
+The parser/layout stress harness passed 1200 malformed/mixed documents
+and 500 generated tables. The sanitizer suite completed with exit 0.
+Test-only Python, OpenSSL CLI and synthetic CA files were not installed.
+Linux tests used libcurl 8.10.1; no actual OpenBSD/LibreSSL, Crostini device,
+public CA/network, independent penetration testing, or completed static
+analysis is claimed. A sanitizer does not prove correctness of external
+libraries, nor does it cover all process-exit memory states.
+
+AUDITABILITY
+See AUDIT-TOUR.txt section 12 for exact browser and server paths and
+SOURCE-MAP.txt for current line locations. TLS-SETUP.txt documents build,
+certificate provisioning, CA trust, rcctl flags and limitations. All
+three current references are identical in both packages. Markup draft
+0.3 only updates the transport note; no element or attribute changes.
+
+OPEN SECURITY GATES
+Use maintained TLS library and trust-store packages. Verify the actual
+OpenBSD build, certificate lifecycle and service setup. No comprehensive
+revocation guarantee, client authentication, public abuse/rate control,
+OS sandbox, privilege-separated key storage or encrypted data-at-rest.
+Certificate rotation requires restart. Plaintext remains opt-in by URL
+and server mode, not a fallback. Do not serve a private root or expose
+the loopback collector via a public forwarder. Native TLS and source
+readability do not make this alpha production-ready.

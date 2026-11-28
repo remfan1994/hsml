@@ -1,0 +1,603 @@
+HSML - HUMAN SCALE MARKUP LANGUAGE
+Founding reference and browser compatibility register
+Draft 0.2 | 2026-11-27
+======================================================================
+
+1. PURPOSE
+
+HSML is a human-scale document publishing language derived from HTML.
+An ordinary author must be able to write, read, edit and publish a
+complete document with a plain-text editor and a conventional server.
+
+HSML has three standing obligations:
+  PRESERVE: retain useful existing HTML syntax and functionality.
+  RESTORE: recover useful discontinued functionality independently.
+  DEVELOP: admit new features only when human authors can use them
+           directly, without programming or a build environment.
+
+The HTML standards and browsers are evidence, not the authority over
+what is legal in HSML. Deprecated HTML may be valid HSML. A supported
+HTML feature may be rejected by HSML. New HSML features must be labeled
+as such, not represented as features of older HTML.
+
+CURRENT DEVELOPMENT FREEZE: No new markup tags or attributes until the
+historical restoration phase is complete. The historical inventory is being completed; no invented syntax is admitted.
+External browser evidence is retained from draft 0.1, not retested.
+
+2. HOW TO READ THIS REFERENCE
+
+Browser columns: C = Chrome; E = Edge; F = Firefox; S = Safari.
+Scope: current mainstream desktop browser families, not historical IE,
+mobile variants, text browsers, or every individual browser release.
+
+Y = supported; L = supported legacy feature; P = partial support;
+N = unsupported; R = previously supported, subsequently removed;
+? = not verified. Recognition of an element name alone is not support.
+The intended visible or functional behavior must work.
+
+Evidence: D = directly checked against browser compatibility data;
+          G = established mainstream support, preliminary group entry;
+          H = historical release notes;
+          U = unresolved, requires targeted browser testing.
+D is a documentation check, NOT an executed browser test.
+No browser tests were run for this draft. Specific releases, platforms,
+rendering differences and mobile browsers are to be recorded in the
+next compatibility audit. A question mark is not proof of absence.
+
+HSML status:
+  CORE    = proposed required document-language feature.
+  RESTORE = proposed recovery of a useful older feature or behavior.
+  REVIEW  = candidate; no implementation requirement yet.
+  OUT     = deliberately excluded from the initial language.
+All statuses are proposals until adopted in a versioned specification.
+
+3. ELEMENT REFERENCE
+
+Columns: element | Chrome Edge Firefox Safari | evidence | HSML status
+The default behavior stated here is the proposed HSML behavior.
+
+3.1 Document structure
+
+Element         C E F S  Ev  HSML      Purpose
+-----------------------------------------------------------------------
+html            Y Y Y Y  G   CORE      Document root
+head            Y Y Y Y  G   CORE      Document metadata
+body            Y Y Y Y  G   CORE      Visible document
+title           Y Y Y Y  G   CORE      Window/tab title
+meta            Y Y Y Y  G   CORE      Encoding and metadata
+h1-h6           Y Y Y Y  G   CORE      Six heading levels
+p               Y Y Y Y  G   CORE      Paragraph
+br              Y Y Y Y  G   CORE      Line break
+hr              Y Y Y Y  G   CORE      Horizontal rule
+div             Y Y Y Y  G   CORE      Block grouping
+span            Y Y Y Y  G   CORE      Inline grouping
+address         Y Y Y Y  G   CORE      Contact information
+
+3.2 Direct text formatting and semantics
+
+Element         C E F S  Ev  HSML      Purpose
+-----------------------------------------------------------------------
+b               Y Y Y Y  G   CORE      Bold text
+i               Y Y Y Y  G   CORE      Italic text
+u               Y Y Y Y  G   CORE      Underlined text
+s               Y Y Y Y  G   CORE      Strikethrough
+strong          Y Y Y Y  G   CORE      Important text; bold default
+em              Y Y Y Y  G   CORE      Emphasis; italic default
+big             L L L L  D   CORE      One relative size larger
+small           Y Y Y Y  G   CORE      One relative size smaller
+sup             Y Y Y Y  G   CORE      Superscript
+sub             Y Y Y Y  G   CORE      Subscript
+tt              L L L L  D   CORE      Fixed-width text
+font            L L L L  D   CORE      Font face, size and color
+center          L L L L  D   CORE      Center contents horizontally
+pre             Y Y Y Y  G   CORE      Preserve text whitespace
+code            Y Y Y Y  G   CORE      Computer code
+kbd             Y Y Y Y  G   CORE      Keyboard input
+samp            Y Y Y Y  G   CORE      Sample program output
+var             Y Y Y Y  G   CORE      Variable
+blockquote      Y Y Y Y  G   CORE      Block quotation
+q               Y Y Y Y  G   CORE      Inline quotation
+cite            Y Y Y Y  G   CORE      Citation or work title
+abbr            Y Y Y Y  G   CORE      Abbreviation
+dfn             Y Y Y Y  G   CORE      Definition
+mark            Y Y Y Y  G   CORE      Highlighted text
+ins             Y Y Y Y  G   CORE      Inserted text
+del             Y Y Y Y  G   CORE      Deleted text
+bdi             Y Y Y Y  G   CORE      Isolate text direction
+bdo             Y Y Y Y  G   CORE      Override text direction
+ruby            Y Y Y Y  G   CORE      Ruby annotation
+rt              Y Y Y Y  G   CORE      Ruby annotation text
+rp              Y Y Y Y  G   CORE      Ruby fallback punctuation
+wbr             Y Y Y Y  G   CORE      Optional break point
+
+3.3 Navigation, images and lists
+
+Element         C E F S  Ev  HSML      Purpose
+-----------------------------------------------------------------------
+a               Y Y Y Y  G   CORE      Link or named destination
+img             Y Y Y Y  G   CORE      Image
+map             Y Y Y Y  G   CORE      Image map
+area            Y Y Y Y  G   CORE      Clickable image region
+ul              Y Y Y Y  G   CORE      Unordered list
+ol              Y Y Y Y  G   CORE      Ordered list
+li              Y Y Y Y  G   CORE      List item
+dl              Y Y Y Y  G   CORE      Description list
+dt              Y Y Y Y  G   CORE      Term
+dd              Y Y Y Y  G   CORE      Description
+
+3.4 Tables
+
+Element         C E F S  Ev  HSML      Purpose
+-----------------------------------------------------------------------
+table           Y Y Y Y  D   CORE      Table
+caption         Y Y Y Y  G   CORE      Table caption
+tr              Y Y Y Y  G   CORE      Row
+td              Y Y Y Y  G   CORE      Data cell
+th              Y Y Y Y  G   CORE      Header cell
+thead           Y Y Y Y  G   CORE      Header rows
+tbody           Y Y Y Y  G   CORE      Main rows
+tfoot           Y Y Y Y  G   CORE      Footer rows
+col             Y Y Y Y  G   CORE      Column
+colgroup        Y Y Y Y  G   CORE      Column group
+
+3.5 Forms
+
+Element         C E F S  Ev  HSML      Purpose
+-----------------------------------------------------------------------
+form            Y Y Y Y  G   CORE      Submit data to a server
+input           Y Y Y Y  G   CORE      Input control
+textarea        Y Y Y Y  G   CORE      Multiline text input
+select          Y Y Y Y  G   CORE      Selection menu
+option          Y Y Y Y  G   CORE      Menu choice
+optgroup        Y Y Y Y  G   CORE      Group of choices
+button          Y Y Y Y  G   CORE      Submit or reset control
+label           Y Y Y Y  G   CORE      Accessible input label
+fieldset        Y Y Y Y  G   CORE      Group of form controls
+legend          Y Y Y Y  G   CORE      Group heading
+
+3.6 Media and useful later HTML additions
+
+Element         C E F S  Ev  HSML      Purpose
+-----------------------------------------------------------------------
+audio           Y Y Y Y  G   CORE      Native audio playback
+video           Y Y Y Y  G   CORE      Native video playback
+source          Y Y Y Y  G   CORE      Alternative media file
+track           Y Y Y Y  G   CORE      Captions and subtitles
+details         Y Y Y Y  G   CORE      Expand/collapse disclosure
+summary         Y Y Y Y  G   CORE      Disclosure heading
+figure          Y Y Y Y  G   CORE      Illustration or example
+figcaption      Y Y Y Y  G   CORE      Figure caption
+article         Y Y Y Y  G   REVIEW    Self-contained article
+section         Y Y Y Y  G   REVIEW    Named document section
+header          Y Y Y Y  G   REVIEW    Introductory region
+footer          Y Y Y Y  G   REVIEW    Closing region
+main            Y Y Y Y  G   REVIEW    Main document content
+nav             Y Y Y Y  G   REVIEW    Navigation region
+aside           Y Y Y Y  G   REVIEW    Supplementary content
+time            Y Y Y Y  G   REVIEW    Machine-readable date/time
+picture         Y Y Y Y  G   REVIEW    Image source selection
+datalist        Y Y Y P  G   REVIEW    Suggested form choices
+progress        Y Y Y Y  G   REVIEW    Progress indicator
+meter           Y Y Y Y  G   REVIEW    Value within a range
+
+Element support does not guarantee identical controls, media codecs,
+font availability, layout, or accessibility behavior. Media playback
+must be initiated by the reader; no automatic sound in the core.
+The datalist entry is provisional; verify behavior per input type.
+
+4. LEGACY AND DISCONTINUED FEATURES
+
+Element         C E F S  Ev  HSML      Purpose / disposition
+-----------------------------------------------------------------------
+strike          L L L L  D   CORE      Alias of s
+acronym         L L L L  D   CORE      Alias of abbr
+nobr            L L L L  D   CORE      Keep a text run together
+dir             L L L L  D   CORE      Directory list; like ul
+xmp             L L L L  D   CORE      Literal example until </xmp>
+marquee         L L L L  D   REVIEW    Moving text; reader control needed
+spacer          N N R N  H   RESTORE   Explicit horizontal/vertical space
+basefont        ? ? ? ?  U   RESTORE   Set document default font
+blink           ? ? R ?  H   REVIEW    Blinking text; avoid forced motion
+keygen          ? ? R ?  H   OUT       Obsolete client key generation
+isindex         ? ? ? ?  U   REVIEW    Historical search form shorthand
+applet          ? ? ? ?  U   OUT       Java plugin execution
+bgsound         ? ? ? ?  U   OUT       Automatic background sound
+plaintext       ? ? ? ?  U   REVIEW    All remaining input is literal text
+frame           ? ? ? ?  U   REVIEW    Separate document frame
+frameset        ? ? ? ?  U   REVIEW    Collection of document frames
+noframes        ? ? ? ?  U   REVIEW    Fallback for frames
+
+Historical inventory additions (all from prior HTML, not new HSML syntax):
+Element         C E F S  Ev  HSML      Purpose
+-----------------------------------------------------------------------
+base            ? ? ? ?  U   CORE      Base address for relative URLs
+menu            ? ? ? ?  U   CORE      Historical menu list
+listing         ? ? ? ?  U   RESTORE   Literal preformatted example
+nextid          ? ? ? ?  U   RESTORE   Historical editor metadata
+noscript        ? ? ? ?  U   CORE      Nonscripting document fallback
+
+The historical source is RFC 1866 and/or HTML 4.01. The U entries mean
+modern behavior has not been checked. This is not a new syntax proposal.
+See the implementation register for the actual terminal behavior.
+
+Recorded removal events:
+  Firefox 4: spacer support removed; Mozilla reports the element was
+  absent in other browsers. Modern Edge was released later; its N is
+  an inferred baseline, not a separately executed test.
+  Firefox 23: blink element support removed.
+  Firefox 69: keygen element support removed.
+
+These are examples of the restoration register, not a completed
+archaeology of every discontinued HTML element. The other browser
+histories and exact versions for the unresolved rows remain open.
+
+A candidate for restoration is not a commitment to restore unsafe or
+redundant technology. For instance, Java applets are outside the scope
+of a document-only language. Blinking text needs accessibility review.
+
+Proposed restoration semantics, subject to review:
+  <basefont face="serif" size="3" color="black">
+    One default font declaration before visible body content.
+    Later font tags may override the selected values. Browser support
+    for the original basefont behavior needs further testing.
+  <spacer type="horizontal" size="12">
+  <spacer type="vertical" size="12">
+    Explicit space in logical pixels, bounded by viewport constraints.
+    These are restoration candidates, not yet core syntax.
+
+5. ATTRIBUTE REFERENCE
+
+Attribute support is specific to an element and the intended effect.
+For example, color on font does not establish support for color on p.
+An attribute that is recognized in a browser DOM but does not change
+its intended behavior is not counted as fully supported.
+
+5.1 Common attributes
+
+Attribute     Where / values                  C E F S   Ev
+-----------------------------------------------------------------------
+id            Any element; unique identifier  Y Y Y Y   G
+title         Any element; explanatory text   Y Y Y Y   G
+lang          Any element; language tag       Y Y Y Y   G
+dir           Any; ltr, rtl, auto             Y Y Y Y   G
+hidden        Any; hide content               Y Y Y Y   G
+
+5.2 Direct presentation attributes
+
+Attribute     Where / intended behavior       C E F S   Ev
+-----------------------------------------------------------------------
+color         font; named color or #RRGGBB    L L L L   D
+face          font; font family list          L L L L   D
+size          font; 1-7 or relative +1/-1     L L L L   D
+align         p, div, headings; left/center/
+              right/justify                   L L L L   G
+align         table; left/center/right        L L L L   D
+align         tr, td, th, thead, tbody, tfoot  L L L L   G
+valign        tr, td, th; top/middle/
+              bottom/baseline                 L L L L   G
+bgcolor       body; background color          L L L L   G
+bgcolor       table; background color         L L L L   D
+bgcolor       tr, td, th; background color     L L L L   G
+background    body; background image URL      L L L L   G
+text          body; normal text color         L L L L   G
+link          body; link color                L L L L   G
+vlink         body; visited link color        L L L L   G
+alink         body; active link color         L L L L   G
+width         img, video; logical pixels      Y Y Y Y   G
+height        img, video; logical pixels      Y Y Y Y   G
+width         table; pixels or percentage     L L L L   G
+width         td, th; pixels or percentage    L L L L   G
+height        td, th; minimum cell height     L L L L   G
+width         hr; pixels or percentage        L L L L   G
+size          hr; thickness                   L L L L   G
+noshade       hr; solid rule                  L L L L   G
+hspace        img; horizontal margins         L L L L   G
+vspace        img; vertical margins           L L L L   G
+border        img; border width               L L L L   G
+align         img; traditional alignment      L L L L   G
+
+5.3 Table attributes
+
+Attribute     Where / intended behavior       C E F S   Ev
+-----------------------------------------------------------------------
+border        table; outer border thickness   L L L L   D
+cellpadding   table; padding within cells     L L L L   D
+cellspacing   table; spacing between cells    L L L L   D
+frame         table; visible outer edges      L L L L   D
+rules         table; internal divisions       L L L L   D
+bordercolor   table; outer border color       ? ? ? ?   U
+colspan       td, th; columns spanned         Y Y Y Y   G
+rowspan       td, th; rows spanned            Y Y Y Y   G
+scope         th; row, col, rowgroup,
+              colgroup                        Y Y Y Y   G
+headers       td, th; header identifiers      Y Y Y Y   G
+nowrap        td, th; prevent wrapping        L L L L   G
+span          col, colgroup; column count     Y Y Y Y   G
+width         col, colgroup; column width     L L L L   G
+align         caption; caption placement      L L L L   G
+background    table, rows, cells; image URL   ? ? ? ?   U
+
+The current HTML rendering standard describes bordercolor on table,
+and background on table/row/cell elements. Per-browser visual results
+were not verified, so their entries are marked unknown rather than
+removed. Support for the legacy border attribute is documented on all
+four browsers. A border value may affect the outer and inner borders
+differently. HSML should specify that behavior precisely.
+
+Examples of table options:
+  <table border="2" bordercolor="navy" cellpadding="6" cellspacing="0"
+         width="100%" align="center" bgcolor="white">
+  <caption>Inventory</caption>
+  <tr bgcolor="#dddddd"><th>Item</th><th>Count</th></tr>
+  <tr><td>Books</td><td align="right">12</td></tr>
+  </table>
+
+Historical frame values: void, above, below, hsides, vsides, lhs,
+rhs, box, border. Historical rules values: none, groups, rows, cols,
+all. Exact interaction of frame, rules, border and spacing is a
+conformance-test requirement.
+
+5.4 List attributes
+
+Attribute     Where / intended behavior       C E F S   Ev
+-----------------------------------------------------------------------
+type          ol; 1, a, A, i, I               Y Y Y Y   G
+start         ol; starting number             Y Y Y Y   G
+reversed      ol; descending numbering        Y Y Y Y   G
+value         li in ol; item number           Y Y Y Y   G
+type          ul, li; disc, circle, square    L L L L   G
+compact       ul, ol, dl, dir; compact list   ? ? ? ?   U
+
+5.5 Links and images
+
+Attribute     Where / intended behavior       C E F S   Ev
+-----------------------------------------------------------------------
+href          a, area; destination URL       Y Y Y Y   G
+name          a; legacy fragment destination  L L L L   G
+src           img, audio, video, source,
+              track; resource URL             Y Y Y Y   G
+alt           img, area; text alternative     Y Y Y Y   G
+usemap        img; named map                  Y Y Y Y   G
+name          map; map name                   Y Y Y Y   G
+shape         area; rect, circle, poly,
+              default                         Y Y Y Y   G
+coords        area; region coordinates        Y Y Y Y   G
+download      a; suggest file download        Y Y Y Y   G
+
+Links open on explicit reader action. Relative and absolute HTTP(S)
+URLs and document fragments are core. Other URL schemes need policy.
+No executable URLs, automatic pop-ups or automatic navigation.
+Download behavior may depend on origin and server headers.
+
+5.6 Form attributes
+
+Attribute     Where / intended behavior       C E F S   Ev
+-----------------------------------------------------------------------
+action        form; submission URL            Y Y Y Y   G
+method        form; get, post                 Y Y Y Y   G
+enctype       form; submission encoding       Y Y Y Y   G
+name          input, select, textarea, button Y Y Y Y   G
+type          input, button; control type     Y Y Y Y   G
+value         input, option, button           Y Y Y Y   G
+checked       input; checkbox/radio default   Y Y Y Y   G
+selected      option; default selection       Y Y Y Y   G
+multiple      select, file input              Y Y Y Y   G
+size          input, select; visible size     Y Y Y Y   G
+rows          textarea; visible lines         Y Y Y Y   G
+cols          textarea; visible columns       Y Y Y Y   G
+maxlength     input, textarea; length limit   Y Y Y Y   G
+minlength     input, textarea; length limit   Y Y Y Y   G
+placeholder   input, textarea; hint           Y Y Y Y   G
+required      supported form controls         Y Y Y Y   G
+readonly      input, textarea                 Y Y Y Y   G
+disabled      form controls, fieldset         Y Y Y Y   G
+for           label; control identifier       Y Y Y Y   G
+accept        file input; accepted types      Y Y Y Y   G
+
+Initial input types: text, password, hidden, checkbox, radio, submit,
+reset, file, email, url, number, date, search, tel. Rendering and
+validation of each type must be separately audited. GET and POST use
+normal HTTP semantics. File selection and submission are reader-driven.
+Client-side validation is not a substitute for server-side validation.
+
+5.7 Media and disclosure attributes
+
+Attribute     Where / intended behavior       C E F S   Ev
+-----------------------------------------------------------------------
+controls      audio, video; native controls   Y Y Y Y   G
+poster        video; still image              Y Y Y Y   G
+muted         audio, video; initial mute      Y Y Y Y   G
+loop          audio, video; repeat on playback Y Y Y Y   G
+type          source; media format hint       Y Y Y Y   G
+kind          track; captions/subtitles       Y Y Y Y   G
+srclang       track; language                 Y Y Y Y   G
+label         track; track label              Y Y Y Y   G
+default       track; default track            Y Y Y Y   G
+open          details; initially expanded     Y Y Y Y   G
+
+5.8 Metadata and document semantics
+
+Attribute     Where / intended behavior       C E F S   Ev
+-----------------------------------------------------------------------
+charset       meta; UTF-8                     Y Y Y Y   G
+name          meta; named metadata            Y Y Y Y   G
+content       meta; metadata value            Y Y Y Y   G
+cite          q, blockquote, ins, del; URL    Y Y Y Y   G
+datetime      ins, del, time; timestamp       Y Y Y Y   G
+
+Metadata name/content pairs may describe authorship, description,
+keywords and viewport. Arbitrary http-equiv behaviors are not admitted
+by default. No refresh redirects. Metadata does not execute code.
+
+5.9 Potential HSML-native improvements
+
+These are new proposals, NOT existing cross-browser HTML syntax.
+They require review, compatibility tests and a justification before
+adoption. Existing syntax should be preferred where it works.
+
+  borderwidth: avoid a redundant alias if border already works.
+  borderstyle: consider a small fixed vocabulary only if needed.
+  cellborder: independent cell-border control if demonstrated useful.
+  default font: restore basefont or choose another simple declaration;
+                do not provide two redundant new systems.
+
+No support by other browsers is asserted for these proposed features.
+Their fallback behavior in existing browsers needs explicit testing.
+
+6. AUTHORING AND DOCUMENT DELIVERY (PROPOSED BASELINE)
+
+Use UTF-8. The reference itself uses ASCII for portability; HSML
+must support all writing systems, including bidirectional text.
+Lowercase element and attribute names are recommended. ASCII case
+insensitive element matching preserves traditional HTML compatibility.
+Quote attribute values. Close non-void elements explicitly. Use ordinary
+HTML character references: &amp; &lt; &gt; &quot; &nbsp; and numeric
+character references for Unicode. Comments use <!-- comment -->.
+
+Void elements in this inventory: area, br, col, hr, img, input, meta,
+source, track, wbr; also base, nextid, isindex, basefont and spacer. These do not
+require closing tags. Preserve HTML whitespace handling in ordinary
+text, and whitespace in pre. The exact parsing grammar and recovery
+rules for malformed markup remain to be specified and tested.
+
+A compatible first-stage document uses <!DOCTYPE html>, <html>,
+<head>, <title>, <meta charset="UTF-8"> and <body>. The .hsml extension
+is proposed for filenames, but the server can send HTML-compatible
+HSML as Content-Type: text/html; charset=UTF-8. This allows current
+browsers to render the shared subset. Native delivery uses hsml://, HSML/1.0 and text/hsml; charset=UTF-8.
+See HSML-TRANSFER-REFERENCE-0.4.txt for native framing and limits.
+The native alpha transport is plaintext; use HTTPS for conventional
+secure publishing and SSH forwarding for native remote testing.
+
+Sample document (no author-written CSS or JavaScript):
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>A human-written page</title>
+<meta charset="UTF-8">
+</head>
+<body bgcolor="white" text="black" link="blue">
+<center><h1>A human-written page</h1></center>
+<hr width="80%" size="2">
+<p>Read <b>bold</b>, <i>italic</i> and <u>underlined</u> text.</p>
+<p><font color="green" size="4">Green text.</font></p>
+<p><tt>Fixed-width text.</tt></p>
+<ul><li>Read the source.</li><li>Write a page.</li></ul>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Language</th><th>Purpose</th></tr>
+<tr><td>HSML</td><td>Human-scale publishing</td></tr>
+</table>
+<details><summary>More information</summary><p>More text.</p></details>
+<p><a href="about.hsml">About this project</a></p>
+</body>
+</html>
+
+7. DELIBERATE EXCLUSIONS
+
+No author CSS (style elements, style attributes or stylesheet links).
+No script elements, event-handler attributes, executable URLs,
+JavaScript, WebAssembly, custom elements, shadow DOM, canvas drawing
+APIs, mandatory frameworks, preprocessors, compilers, or build tools.
+No browser plugin execution. Embedding arbitrary active documents,
+iframe/object/embed and advanced graphics formats are outside the
+initial core pending security and human-scale review.
+
+HSML does not forbid server-side software from generating documents or
+handling forms. It forbids requiring programming from the author of a
+normal document. The browser may use implementation-internal styling
+or rendering mechanisms; authors need not use or understand them.
+
+8. POLICY FOR FUTURE DEVELOPMENT
+
+A proposal must satisfy each of the following tests:
+  1. A normal author can read and write the feature directly.
+  2. It solves an identifiable document-publishing problem.
+  3. It does not require a second authoring language or runtime code.
+  4. Its syntax and behavior can be described concisely, with examples.
+  5. It adds minimal complexity and does not duplicate existing tools.
+  6. Its security, privacy and accessibility costs are acceptable.
+  7. Existing documents remain readable without rewriting them.
+  8. Its behavior and fallback can be tested independently.
+
+Preservation is the default for admitted features. A change that would
+break old documents needs documented exceptional justification and a
+migration path. The compatibility register must track changes in
+external browsers without automatically changing HSML itself.
+
+9. REFERENCE BROWSER AND CONFORMANCE REGISTER
+
+The independent HSML browser is a reference implementation of this
+language, not the source of the language definition. Its required
+features will be determined by the adopted specification. It must show
+text, links, forms and presentation directly, with reader control over
+fonts, zoom, colors and potentially distracting media. It must be safe
+against untrusted documents and bounded in resource use.
+
+For each tag, attribute and value, maintain an individual small test
+fixture, its expected result, and an independent record for each tested
+browser. Run fixtures without CSS or JavaScript in the documents.
+Use <!DOCTYPE html> to avoid accidental dependence on quirks mode;
+record any separate legacy-mode tests explicitly.
+
+Record format:
+  Feature | Browser | Version | OS | Date | Expected | Actual | Status
+
+Record the intended effect, not merely that no error was thrown. Include
+screenshots or accessibility observations when useful for maintainers.
+Keep reference-browser conformance separate from external compatibility.
+Add Android, iOS, Opera, Chromium, and text browsers in a later audit.
+
+Release gates:
+  - Complete per-feature compatibility register, with unknowns explicit.
+  - Define exact grammar, rendering, fallback and error handling.
+  - Decide restoration candidates and security rules.
+  - Implement and test reference browser, including malformed input.
+  - Publish the author reference and the versioned conformance suite.
+
+This draft is a founding language reference. It does not yet constitute
+an implemented or fully ratified network protocol or browser standard.
+
+10. SOURCE REGISTER
+
+Consulted 2026-11-27. Original descriptions and policy above are HSML
+proposals. Compatibility references document external browser behavior.
+
+HTML historical reference:
+https://www.rfc-editor.org/rfc/rfc1866.html
+https://www.w3.org/TR/html401/
+https://www.w3.org/TR/2018/SPSD-html32-20180315/
+
+Current HTML element inventory:
+https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements
+
+Current obsolete HTML features and rendering behavior:
+https://html.spec.whatwg.org/multipage/obsolete.html
+https://html.spec.whatwg.org/multipage/rendering.html
+
+MDN browser compatibility dataset and individual records:
+https://github.com/mdn/browser-compat-data
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/font.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/center.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/big.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/tt.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/strike.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/acronym.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/nobr.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/xmp.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/dir.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/marquee.json
+https://raw.githubusercontent.com/mdn/browser-compat-data/main/html/elements/table.json
+
+Recorded browser removals:
+https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/4
+https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/23
+https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/69
+
+Audit limitation: the complete machine-readable BCD package could not
+be downloaded in this environment. The D rows were checked against
+individual records, and G rows are preliminary mainstream-support
+entries. Historical compatibility records for several discontinued
+elements require additional research. No browser was executed.
+======================================================================
+END OF DRAFT 0.2

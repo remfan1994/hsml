@@ -1,0 +1,10 @@
+HSML server 0.1.3 - TEST RESULTS
+EARLY ALPHA - UNDER DEVELOPMENT
+
+python3 tests/check.py ./hsmld
+PASS: 82 assertions and 200 malformed-request trials
+
+CLANG ASAN/UBSAN:
+PASS: 82 assertions and 200 malformed-request trials
+
+See CODING-DISCIPLINE.txt for measurements and limitations.

@@ -1,0 +1,84 @@
+HSML HISTORICAL RESTORATION AUDIT - INCREMENT 0.2
+Browser 0.1.8 / hsmld 0.1.6 | EARLY ALPHA - UNDER DEVELOPMENT
+
+TARGET
+Historical nonscripting HTML 2.0, 3.2 and 4.01, plus documented legacy
+features selected for restoration. New markup is frozen. Graphical
+images remain deferred by project direction. No JavaScript, author CSS,
+plugins, new execution engine or new runtime dependencies. Independent
+C implementation; exact older-browser quirks are not claimed.
+
+VERIFIED IN THIS INCREMENT
+- Live form controls use a single document-owned model, shared with
+  numbered actions and form serialization. Resize preserves values.
+- Keyboard focus, positive/negative tabindex, ASCII accesskey, label
+  association, optgroup labels, and control dimensions.
+- Ordinary and form BASE-relative URLs; MENU, LISTING, NEXTID; more
+  optional end tags; per-item list types and alpha numbering beyond Z.
+- All 252 HTML 4 named entities plus apos and numeric references.
+- Explicit bounded binary file snapshots and multipart POST over native
+  HSML or HTTP(S); review/cancel, basename privacy, no replay.
+- Server validates bounded multipart framing and preserves MIME bytes in
+  private records; no untrusted filename is used for filesystem writes.
+- Atomic cross-worker aggregate record/byte collection quotas.
+
+RESTORATION COVERAGE (NOT A CERTIFICATION)
+I: behavior exercised at stated scope; P: partial; D: deferred; X: excluded.
+I  basic text structure, direct formatting and list numbering
+P  full historical SGML parsing and malformed markup recovery
+I  named/numeric character references (semicolon required)
+I  links, relative BASE href, anchors, history
+P  historical font face/size, BASEFONT size, background images, alink
+P  table layout, border thickness, exact spacing, complex sizing quirks
+P  historical spacer, blink, marquee (static text)
+I  literal XMP/LISTING/PLAINTEXT and metadata-only NEXTID
+I  text/password, checkbox/radio, ordinary submit/reset, select/option
+P  multiline field editor, full label/fieldset and accesskey semantics
+I  ISINDEX, URL-encoded GET/POST, repeated successful controls
+P  file inputs and constrained multipart; accept and broader MIME variants
+D  image coordinates, graphical image/maps (deferred by direction)
+P  frame/frameset/noframes links; actual frames and target navigation absent
+P  UTF-8 rendering; bidi, shaping, legacy charset conversion incomplete
+D  complete external browser/version compatibility testing
+X  scripts, executable applets/plugins, automatic background media
+P  static GET query reception; no dynamic query processor
+I  bounded local POST collection and aggregate storage quotas
+D  native encrypted transport and public form collection
+
+DESIGN DECISIONS AND LIMITATIONS
+The initial form profile is deliberately bounded and UTF-8 only. File
+snapshots and complete multipart bodies are limited to 1 MiB; ordinary
+URL-encoded data and review to 64 KiB. Filename parameters containing
+quotes, backslashes or controls are refused. Supported multipart has
+restricted boundary and header grammar; it is not general MIME. The
+server stores opaque records, not separate user-named files. Default
+aggregate collection limit is 64 MiB and 1024 records. The limits can
+be changed by an administrator; a quota check and publication are
+serialized. Filesystem metadata/blocks are not counted by logical byte
+quota; an OS quota is still useful. No exactly-once or crash-proof
+receipt claim. Directory persistence after power loss is not guaranteed.
+
+RELEASE VERIFICATION
+Linux container, real C99 GCC and Clang builds with warnings as errors.
+Browser check-all, native wire, forms unit and PTY tests, table/layout,
+HTTP, TLS rejection, signal/terminal/configuration regression tests.
+Server check-pair: 188 assertions and 200 malformed-request trials.
+Actual browser-server URLencoded and multipart submission, exact binary
+content, cancellation, response reload/history, and quota tests.
+Clang AddressSanitizer and UndefinedBehaviorSanitizer complete paired
+suites passed; parser/form/layout stress: 1200 malformed/mixed documents
+and 500 generated tables passed. These are deterministic, representative
+checks, not exhaustive fuzzing or formal verification.
+
+OPEN RELEASE GATES
+Full historical parity is NOT reached. Exact feature-by-feature grammar,
+legacy tag/attribute coverage, frames, charset/bidi, precise terminal
+fallbacks, and complete form semantics remain open. No modern external
+browser versions were exercised. Actual OpenBSD/ChromeOS operation,
+independent security review and native encrypted transfer remain open.
+Use only loopback/test data. No public-production recommendation.
+
+CURRENT REFERENCES (IDENTICAL IN BOTH PACKAGES)
+HSML-REFERENCE-0.2.txt
+HSML-FORM-COMPATIBILITY-0.3.txt
+HSML-TRANSFER-REFERENCE-0.4.txt

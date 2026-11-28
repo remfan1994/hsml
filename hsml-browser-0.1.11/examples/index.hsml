@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>HSML-browser test page</title>
+<meta charset="UTF-8">
+<basefont color="navy" face="monospace" size="3">
+</head>
+<body>
+<center><h1>Human Scale Markup Language</h1></center>
+<hr width="80%" noshade>
+<p>Pages written by people, for people.</p>
+<p><b>Bold</b>, <i>italic</i>, <u>underline</u>, <strike>strike</strike>,
+<tt>fixed-width</tt>, <big>large</big>, <small>small</small>.
+<font color="green">Green text.</font></p>
+<p>Left<spacer type="horizontal" size="32">Right</p>
+<spacer type="vertical" size="32">
+<p>After the vertical spacer.</p>
+<p><blink>Blink is underlined unless the reader enables it.</blink></p>
+<ol start="3" type="I"><li>Preserve existing HTML.</li>
+<li>Restore discontinued features.</li><li>Develop at human scale.</li></ol>
+<dir><li>Directory listing</li></dir>
+<table border="1" cellpadding="8" cellspacing="0" align="center">
+<caption>Restoration register</caption>
+<tr><th>Element</th><th>Status</th></tr>
+<tr><td>spacer</td><td>Restoration begun</td></tr>
+<tr><td>basefont</td><td>Restoration begun</td></tr>
+</table>
+<xmp><b>This markup is literal.</b>
+&copy; is also literal in xmp.</xmp>
+<p><a href="about.hsml">About HSML</a></p>
+<p><a href="#end">Jump to end</a></p>
+<p><img src="image.png" alt="Example image"></p>
+<p id="end">End of test page.</p>
+</body>
+</html>

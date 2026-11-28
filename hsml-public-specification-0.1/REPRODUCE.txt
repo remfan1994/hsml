@@ -1,0 +1,77 @@
+HSML INDEPENDENT VERIFICATION
+Browser 0.1.11 / hsmld 0.1.8-r1 (server executable 0.1.8)
+EARLY ALPHA - UNDER DEVELOPMENT
+
+Use extracted packages from the same manifest. Review all build recipes
+and tests first. Build and run as a normal nonprivileged user on a local
+machine or VM. No public network, production private keys, or personal
+form data are needed. Never install a disposable test CA as a system CA.
+
+0. Verify hashes against the manifest obtained through a trusted channel.
+   A checksum is not a signature or independent proof of integrity.
+   Compare source and test code with prior releases. Inspect the current
+   AUDIT-TOUR.txt and SOURCE-MAP.txt. Read the governing specifications.
+
+1. Browser, from its extracted directory:
+
+    make clean
+    make CFLAGS='-O2 -std=c99 -Wall -Wextra -Wpedantic -Werror'
+    make check-all
+    ./hsml-browser --locale-info
+    ./hsml-browser --accessible examples/accessibility.hsml
+
+   Use a real installed UTF-8 locale; set HSML_TEST_LOCALE where needed.
+   check-all covers parsing, layout, HTTP(S), native transfer, form
+   behavior, policy, terminal and accessibility tests. Individual tests
+   can be inspected and invoked separately. A PASS means only the tested
+   conditions were observed. For backward comparisons, build the old
+   0.1.10 source and run tests/compare.py OLD_BINARY NEW_BINARY.
+
+2. Server, in its extracted directory (path must be absolute):
+
+    make clean
+    make CFLAGS='-O2 -std=c99 -Wall -Wextra -Wpedantic -Werror'
+    make check-pair HSML_BROWSER=/absolute/path/to/hsml-browser
+    make check-tls HSML_BROWSER=/absolute/path/to/hsml-browser
+    make check-storage-failure
+
+   The check-pair and check-tls targets refuse to silently omit the client.
+   check.py is an independent Python raw-socket client and directly
+   verifies wire bytes, status codes, paths, quotas and malformed inputs.
+   Browser tests/hsml.py uses independent local protocol responders to
+   exercise the client, rather than trusting only the matching server.
+   tests/tls.py checks both native encrypted transport and certificate
+   failure behavior using a temporary private CA. No permanent trust change.
+
+3. Sanitizer reproduction (optional developer tools):
+
+    make clean
+    make CC=clang CFLAGS='-O1 -g -std=c99 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer' LDFLAGS='-fsanitize=address,undefined'
+
+   Repeat the test targets with the same make variables in both trees.
+   Browser tests/fuzz.c can be built with the commands in its README.
+   Do not use sanitizer builds as production release binaries.
+
+4. Optional external browser evidence, on a real desktop with Chromium:
+
+    python3 tests/chromium-compat.py chromium
+
+   Only the temporary trusted test harness uses JavaScript to inspect
+   native rendering and form data; it is not HSML markup or runtime code.
+   The probe is deliberately NOT part of mandatory check-all. Use a normal
+   sandboxed browser and an isolated local fixture. Do not infer support
+   from an incomplete or timed-out result. Repeat analogous tests in
+   Firefox, Safari and Edge; publish actual version and observed results.
+
+5. Human security review route
+   Trace retrieval, rendering and form submission using the tour. Inspect
+   external inputs and the limits and failure branches, not just comments.
+   Check certificate validation, no downgrade, local file boundaries,
+   malformed framing, terminal escapes, explicit consent, quotas and
+   config/storage handling. Examine dependency versions and security fixes
+   separately. Have reviewers report reproducible failing inputs privately
+   to the publisher before publicly disclosing exploitable defects.
+   Record platform, exact package hash, commands, expected and actual
+   results, and corrective change. No independent security review has
+   yet occurred; no signed release, platform sandbox or production-security
+   certification is claimed. Keep the alpha service on loopback.

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><title>HSML historical forms</title></head>
+<body bgcolor="#eeeeee" text="#222222">
+<h1>Historical form compatibility test</h1>
+<p>Early alpha - under development. Tab to a control, Enter to activate it. Or use Escape, then form 1.</p>
+<p>For native testing, open this document through hsmld at a numeric
+loopback address. The static server returns index.hsml on GET; it does
+not process the data or store it.</p>
+<form name="historical" action="/index.hsml" method="get">
+<fieldset><legend>Test data (not personal information)</legend>
+<p>Search: <input type="text" name="q" value="Strawberry Creek" maxlength="60"></p>
+<p>Message:<br><textarea name="message" rows="3" cols="40">Hello</textarea></p>
+<p><input type="checkbox" name="choice" value="one" checked> One
+<input type="checkbox" name="choice" value="two"> Two</p>
+<p><input type="radio" name="format" value="text" checked> Text
+<input type="radio" name="format" value="markup"> Markup</p>
+<p><select name="language"><option value="en">English</option>
+<option value="fr">French</option></select></p>
+<input type="hidden" name="test" value="yes">
+<input type="submit" name="go" value="Send GET"><input type="reset" value="Reset">
+</fieldset></form>
+<hr><isindex prompt="Historical indexed query:">
+<p><a href="index.hsml">Return to index</a></p>
+</body></html>

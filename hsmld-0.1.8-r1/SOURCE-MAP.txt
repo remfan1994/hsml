@@ -1,0 +1,60 @@
+HSMLD 0.1.8
+SOURCE MAP - exact locations in this source archive
+
+Begin with AUDIT-TOUR.txt. These are navigation aids, not a security certification.
+Use the indicated line or search the function name. Line numbers change when code changes.
+
+src/hsmld.c (1180 lines)
+All production server code in one C file.
+------------------------------------------------------------------------
+   42  HEADER_MAX                 Request header cap
+   43  FORM_MAX                   URL-encoded form limit
+   44  MULTIPART_MAX              Multipart limit
+   45  PART_MAX                   Multipart part count limit
+   46  PART_HEADER_MAX            Part header limit
+   51  SPOOL_BYTES_DEFAULT        Default aggregate bytes
+   52  SPOOL_FILES_DEFAULT        Default aggregate records
+   53  TARGET_MAX                 Target length cap
+   55  CHILD_MAX                  Worker count cap
+   56  FILE_MAX                   Served regular file cap
+ 1014  main                       Options, privilege checks, root/spool, fork lifecycle
+  901  contains_dir               Directory ancestry check for spool separation
+  860  listener                   Bind numeric address; nonblocking listener
+  883  reap                       Collect finished workers
+  827  serve                      One connection: read, validate, dispatch and respond
+  377  read_request               Absolute handshake/request deadline and bounded framing
+  296  parse_request              Version, method and header validation
+  241  decode_path                Decode once and reject unsafe components
+  511  open_document              Descriptor-relative no-follow file access
+  443  send_headers               Build fixed-format response headers
+  183  send_all                   Handle partial socket writes under deadline
+  109  ready                      Wait for readiness under absolute deadline
+  788  receive_form               Validate and collect; constant confirmation
+  591  valid_form                 Validate percent encoding and UTF-8
+  638  valid_multipart            Validate bounded multipart body
+  564  utf8_byte                  Incremental UTF-8 validation
+  578  valid_text_bytes           Text and parameter validation
+  770  save_form                  Record lock across quota and publication
+  739  spool_room                 Bound aggregate stored files/bytes
+  690  save_form_locked           Exclusive temporary file, sync, link and sync directory
+  819  release_body               Erase allocated request body before release
+
+NATIVE TLS REVIEW POINTS: src/hsmld.c
+------------------------------------------------------------------------
+  129  tls_ready                  Honor TLS WANT_READ / WANT_WRITE under deadline
+  138  tls_accept                 Bounded server-side handshake; fail closed
+  155  connection_read            Decrypted or plain socket reads only
+  212  tls_close                  Bounded close_notify; release SSL object
+  921  no_passphrase              No interactive key passphrase prompt
+  929  load_private_key           Open and validate one private key descriptor outside root
+  965  tls_context                TLS version/cipher policy, certificate and key validation
+
+TESTS: inspect the assertions, not only the PASS messages
+------------------------------------------------------------------------
+Makefile                   Build/install/uninstall and paired-test recipes
+contrib/openbsd/hsmld      Optional OpenBSD service; platform test outstanding
+tests/check.py             Protocol, paths, workers, limits, uploads and pairing
+tests/browser-form.py      Actual browser-to-server submission integration
+tests/storage-failure.py   Injected sync failure behavior
+tests/fail-sync.c          Fault injection only; not production code
+tests/tls.py               Real paired TLS, certificate policy, no downgrade and forms

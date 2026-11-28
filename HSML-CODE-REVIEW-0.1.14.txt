@@ -1,0 +1,57 @@
+HSML CODE REVIEW - 2026-11-27
+hsml-browser 0.1.14 / hsmld 0.1.11
+EARLY ALPHA - UNDER DEVELOPMENT
+
+Baselines: hsml-browser 0.1.13 and hsmld 0.1.10, verified against the
+previous HSML-BUGFIX-SHA256.txt. Earlier OpenBSD portability and bounded
+spool lock repairs are retained.
+
+Verified defects corrected:
+1. Same-document anchor history formerly reloaded the page on Back/Forward,
+   discarding unsent form edits. Live anchor history now restores the
+   position without network retrieval. Cross-document history and explicit
+   reload still fetch; this is not a general document cache.
+2. Directory redirects could exceed the native 4096-byte target limit by
+   inserting a trailing slash. Return 414 if insertion would exceed it.
+   The maximum length itself is unchanged.
+3. The native TLS form destination review text now mentions HSMLS as well
+   as HTTPS and literal loopback.
+
+Both substantive regression tests failed on the preceding executables
+and passed on the revised executables. See doc/review-tests.
+
+Source audit: revised comments in main.c, forms.c, fetch.c, parse.c and
+hsmld.c; explain live history, borrowed/owned data, form snapshots,
+terminal control filtering, TLS authentication and storage boundaries.
+A file read is not an atomic snapshot of a concurrently edited source;
+subsequent changes cannot change the stored snapshot. Control filtering
+is not protection against all Unicode spoofing. TLS server identity
+verification is not client authentication. Corrected misplaced comments.
+Source maps regenerated; audit tour and reproduction instructions updated.
+Server README now explicitly starts the server before connecting, uses
+matching ports, and distinguishes local and remote machines.
+
+Verification on Linux:
+- Both programs built with cc -O2 -std=c99 -Wall -Wextra -Wpedantic -Werror.
+- Browser make check-all passed (including the new history regression).
+- Server make check-pair passed 204 assertions, 200 malformed trials.
+- Server make check-tls passed 36 native TLS assertions.
+- Both injected storage synchronization failure tests passed.
+- No fresh sanitizer run or full Clang compilation in this revision.
+
+Limited static analysis of the BASELINES: Clang analyzer completed five
+units (fetch, parse, prefs, terminal, server); main, forms and render
+reached the 12-second per-unit limit. Reported possible uninitialized
+header byte, two errno reads, and an invalid spool descriptor. These
+are unresolved analyzer findings, not confirmed vulnerabilities or
+verified false positives. No clean static-analysis claim. Raw findings
+and statuses retained in doc/review-tests; lines refer to baseline files.
+
+Platform evidence: user confirmed ordinary-account OpenBSD server 0.1.8
+and native document retrieval, including Chromebook client to OpenBSD
+VPS. Browser version and remote connection method not reported. No
+native platform test of these exact releases, TLS, forms or rcctl here.
+
+No new markup, protocol features, libraries, license or warning changes.
+Historical parity, full security audit, OS isolation and independent
+review remain incomplete. Do not treat these tests as production approval.

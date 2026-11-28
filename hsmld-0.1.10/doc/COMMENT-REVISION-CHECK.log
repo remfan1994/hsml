@@ -1,3 +1,0 @@
-test -n "/mnt/data/hsml-browser-0.1.8-r1/hsml-browser" && test -x "/mnt/data/hsml-browser-0.1.8-r1/hsml-browser"
-HSML_BROWSER="/mnt/data/hsml-browser-0.1.8-r1/hsml-browser" python3 tests/check.py ./hsmld
-PASS: 188 assertions and 200 malformed-request trials

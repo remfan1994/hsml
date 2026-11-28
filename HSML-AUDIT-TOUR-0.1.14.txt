@@ -1,5 +1,5 @@
 HSML: HUMAN SCALE SOURCE CODE AUDIT TOUR
-Browser 0.1.13 / Server 0.1.10
+Browser 0.1.14 / Server 0.1.11
 EARLY ALPHA - UNDER DEVELOPMENT
 
 PURPOSE
@@ -208,6 +208,7 @@ Read these in the above order:
   literal loopback, and encrypted-source submissions to plaintext. retrieve_form() rechecks the destination at send time.
 * main.c: push(), go_history(), dispatch() and load_view(). A successful
   POST response is marked and excluded from URL-only history and reload.
+  Live same-document anchor history restores position without refetching.
   An ambiguous failure does not cause a retry. A lost reply may follow
   successful server storage; an error is not proof of no side effect.
 * forms.c forms_free()/form_reset(), main.c submit_form() cleanup and
@@ -384,9 +385,10 @@ real encrypted retrieval, form transfers, mismatch/expiry, downgrade and
 handshake deadlines. TLS tests require the openssl executable; inspect
 output for skips. Do not treat a skipped test as a pass. These tests are
 not formal verification, independent penetration testing or a complete
-conformance suite. The publisher reports an earlier OpenBSD build and
-local page retrieval success. This exact revision and its full suite
-have not yet been verified natively on OpenBSD.
+conformance suite. The publisher reports basic OpenBSD document retrieval and Chromebook-to-
+OpenBSD VPS retrieval. Earlier server version 0.1.8 was identified; the
+browser version and remote connection method were not recorded. This
+revision, TLS, forms and rcctl have not been verified on OpenBSD.
 
 For manual local testing, start hsmld -r examples/site from the server
 package; open hsml://127.0.0.1/ with hsml-browser in another terminal.
@@ -551,7 +553,8 @@ source remains untouched. Unicode byte preservation is not bidi shaping.
 The new tests/accessibility.py uses a local fixture and real PTY, verifies
 multilingual bytes, locale reports, no ANSI ESC, labels, masked passwords
 and Ctrl-C cancellation. It is not a real screen-reader assessment.
-The server implementation and TLS wire have not changed in this revision.
+The accessibility increment did not change the server implementation or
+TLS wire. See section 15 for the current directory redirect check.
 Use REPRODUCE.txt to independently rebuild, run the raw-socket/paired/TLS
 suites and compare releases; checksums are not digital signatures.
 
@@ -562,3 +565,23 @@ SIGWINCH is visible with strict POSIX/XSI feature selection. The flag-only
 handler, resize behavior and Ctrl-C/Ctrl-Z logic are unchanged. The
 publisher identified the original compiler failure; this repair has passed
 Linux builds and PTY tests, not a native OpenBSD build of this revision.
+
+15. LIVE ANCHOR HISTORY AND DIRECTORY REDIRECT BOUNDS
+====================================================
+Inspect main.c follow(), navigate(), push() and go_history(). An actual
+same-document scroll transition is recorded with in_page; Back/Forward
+can restore position within the current non-POST document without fetching
+a fresh page or discarding unsent form values. Different documents still
+require retrieval; explicit reload also retrieves and resets form state.
+See tests/hsml.py: the regression tracks both form values and requests.
+
+In hsmld.c open_document(), a missing directory slash may produce a
+redirect. Check TARGET_MAX before inserting that slash, including when
+a query is present. A 4095-byte target can become 4096 bytes; a 4096-byte
+target requiring the slash returns 414 instead of an unusable Location.
+See tests/check.py. No transfer syntax or resource limit changed.
+
+This revision also corrects comments on file snapshots, terminal text
+filtering, TLS client authentication limits and storage. Review comments
+against code; they are not a security guarantee. Read the current
+doc/TEST-RESULTS.txt and doc/BUGFIX-REPORT.txt for actual test scope.

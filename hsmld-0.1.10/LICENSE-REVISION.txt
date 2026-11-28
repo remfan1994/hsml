@@ -1,0 +1,3 @@
+IALA Version 3 remains adopted without modification.
+See LICENSE and LICENSE-STATUS.txt.
+The application warning is separate from the license text.

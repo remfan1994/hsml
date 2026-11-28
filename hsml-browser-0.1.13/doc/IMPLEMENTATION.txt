@@ -1,0 +1,218 @@
+HSML-browser 0.1.13 - IMPLEMENTATION REGISTER
+EARLY ALPHA - UNDER DEVELOPMENT
+===========================================
+The language reference is doc/HSML-REFERENCE-0.3.txt. Its external-browser
+compatibility register has not been changed or retested in this release.
+This document records only HSML-browser behavior, not external support.
+
+0.1.13: OpenBSD SIGWINCH portability, native UTF-8 URL encoding,
+        source fragment handling and test locale consistency.
+0.1.12: updated application notice only.
+0.1.11: plain accessible mode, labelled actions, locale diagnostic and
+        leading UTF-8 markup signature handling. Full bidi, shaping and
+        screen-reader evaluation remain incomplete. No markup changes.
+0.1.10: native HSMLS TLS 1.2+, certificate and host verification,
+        no downgrade; shared HSML/1.0 framing and no markup changes.
+        Current form profile 0.5 and transfer 0.6.
+0.1.9: security hardening; source and destination checks, private config
+       lock, sensitive buffer erasure, core dump limits. Historical form
+       profile 0.4 and transfer 0.5. No markup changes.
+0.1.8: inline form navigation, live controls, labels and keyboard focus;
+       bounded multipart file selection/transmission, historical parser
+       restoration, all HTML4 entities, and synchronized paired testing.
+       Form profile 0.3 and transfer 0.4 (historical).
+0.1.7: coordinated audit; preflight, response framing, history and line input fixes.
+0.1.6: historical form model and separate numbered view; initial GET/POST.
+0.1.5: coding discipline pass; no markup or transport changes.
+0.1.4: project rename; hsml:// and HSML/1.0; no rendering changes.
+0.1.3 (previously HWTP): native transport, default TCP port 48780, strict native
+response framing, relative navigation and bounded redirects. HTTP(S)
+remains available explicitly; see HSML-TRANSFER-REFERENCE-0.4.txt.
+0.1.2: fullscreen VT/ANSI controls, selected links, source/help viewers,
+command/menu settings, persistent user bindings and single-command
+definitions, signal cleanup and the startup/about/exit warning. The
+0.1.1 tag and attribute rendering scope is unchanged; no new markup.
+The reference remains frozen. Images remain deferred.
+
+Policy: freeze new markup syntax. Restore existing historical syntax
+before considering new tags or attributes. An entry below is not a
+claim that the whole HSML language is complete. The old-tag inventory
+itself still needs a historical completeness audit.
+
+Legend:
+  I  Implemented at the stated scope; tests cover representative cases.
+  P  Partial behavior or terminal approximation.
+  D  Deferred functionality.
+  X  Deliberately excluded from initial document-only scope.
+  G  Grouping/text fallback only; no independent full semantics.
+
+ELEMENT REGISTER
+----------------
+html, body, head, title        I  Document, metadata/title; body colors,
+                                 full-width line fills, link/vlink colors.
+meta                          P  Suppressed metadata; no charset conversion.
+h1-h6                         P  Block headings in bold; same cell size.
+p, div, span, br              I  Text blocks, grouping and line break.
+hr                            P  Width, alignment, solid/shaded approximation;
+                                 color and bounded logical-pixel thickness.
+address                       I  Italic block.
+b, strong, i, em, u, s        I  ANSI bold, italic, underline, strike.
+strike, ins, del              I  Strike or underline.
+font                          P  Color; face and size not implemented.
+big, small                    P  Bold/dim approximation, not font sizing.
+tt, code, kbd, samp           P  Terminal is fixed-width; no distinct font.
+sup, sub                      P  ^(text) and _(text) representations.
+center                        I  Horizontal centering per rendered line.
+pre                           P  Preserves whitespace, wraps at viewport.
+listing, xmp                  P  Literal markup and entities until closing tag;
+                                 preserves whitespace, wraps at viewport.
+plaintext                     P  Literal remainder of source, wraps at viewport.
+blockquote                    I  Indented block quotation.
+q                             I  Inline double quotation marks.
+cite, dfn, var                I  Italic distinction.
+acronym, abbr                 P  Underline; no title tooltip interaction.
+mark                          I  Reverse-video highlight.
+bdi, bdo                      G  Text preserved; no bidi layout algorithm.
+ruby, rt, rp                  P  Annotation in parentheses, rp suppressed.
+wbr                           D  No explicit discretionary break semantics.
+a                             I  Numbered link, href, name/id fragments;
+                                 only HSML, HTTP(S), or local destinations as allowed.
+img, map, area                P  Alt text and numbered resource/area links;
+                                 no image decoding, dimensions or geometry.
+ul, ol, li, dir, menu         P  Nesting, bullets, numeric/alpha/roman lists;
+                                 Alpha beyond Z supported; roman outside
+                                 1-3999 falls back to decimal. Per-list
+                                 type/start, reversed, li type/value work;
+                                 compact layout is not fully restored.
+dl, dt, dd                    I  Term and indented definition.
+nobr                          P  Simple text run kept together when it fits;
+                                 complex/oversized runs wrap normally.
+table, tr, td, th, caption     P  Terminal grid with styled and multiline
+                                 cells, links, anchors, nested tables,
+                                 colspan/rowspan, top/bottom captions,
+                                 automatic/explicit width, height hints,
+                                 valign, align, frame/rules, bordercolor,
+                                 inherited bgcolor, padding and spacing.
+                                 Oversized/unfit/unsupported grids use
+                                 labeled linear fallback. See limits below.
+thead, tbody, tfoot            P  Group rows, group bgcolor/align/valign;
+                                 source order; no repeated/sticky headers.
+col, colgroup                  P  Width/span hints, background and alignment
+                                 defaults, group divisions. Terminal sizing
+                                 is approximate.
+form                          P  Live controls plus numbered view; review/send.
+input                         P  Text/password/check/radio/hidden, submit/reset,
+                                 file selection; image coordinates deferred.
+textarea, select, option       P  Live dimensions and replacement/choice editors.
+optgroup, label, fieldset,
+legend, button                 P  Groups, label association, keyboard access,
+                                 submit/reset; incomplete fieldset/label parity.
+base                           P  Relative address resolution using BASE href;
+                                 frame target semantics deferred.
+nextid                         I  Historical metadata, no visible text.
+noscript                       I  Nonscripting fallback content.
+source, track, audio, video    P  Resource links and fallback text only;
+                                 no playback, codecs or caption processing.
+details, summary              P  Always expanded text; no toggle interaction.
+figure, figcaption            I  Block grouping and caption.
+basefont                      P  Restored default text color. Font face and
+                                 size remain unimplemented terminal behaviors.
+spacer                        P  Restored horizontal/vertical/block spacing.
+                                 8 logical pixels = one column, 16 = one row,
+                                 rounded up. Values bounded; wraps/clips by
+                                 available terminal layout limits.
+blink                         P  Underline by default; --blink requests SGR 5.
+                                 Actual blink depends on terminal capabilities.
+marquee                       P  Static readable text; no forced movement.
+isindex                       I  Historical unnamed GET query, live or numbered.
+frame, frameset, noframes      P  Frame sources appear as explicit links; no
+                                 simultaneous frame panes; fallback text shown.
+article, section, header,
+footer, main, nav, aside       G  Block fallback; not adopted as new HSML tags.
+time, picture, datalist,
+progress, meter                G  Text/child fallback, no distinct controls.
+keygen, applet, bgsound        X  No key generation, Java, background audio.
+script, style, iframe, object,
+embed, canvas                  X  Suppressed; no code execution or engine.
+Unknown elements              G  Preserve readable children, count warnings;
+                                 no new tags defined. This is recovery, not
+                                 a declaration that the syntax is valid HSML.
+
+ATTRIBUTE REGISTER
+------------------
+Implemented or partial: id; hidden; name on a; href; src; alt; title
+as document element only (not a general attribute); font color;
+basefont color; bgcolor on body, table, row, cell and column/row groups;
+body text, link, vlink colors; align on block/table/cell/caption; valign
+on cells/groups; width on table/cell/col/colgroup/hr; table/cell/row
+height hints; hr noshade, size and historical color; table border,
+cellpadding, cellspacing, bordercolor, frame, rules, nowrap preference,
+colspan/rowspan and column span; list type/start/reversed/value;
+spacer type/size/width/height; form control type/value/placeholder/checked/
+selected and password/hidden display rules; label for/id, tabindex,
+accesskey, rows/cols/size, name/action/method/enctype, readonly/disabled,
+maxlength, multiple and BASE href. See form profile for limits. Case-insensitive names and
+quoted or traditional unquoted values are accepted.
+
+All other attributes in the founding reference are either only parsed
+and ignored or deferred. In particular: lang/dir are not used to shape
+text; font face/size, body background image/alink, image dimensions,
+image hspace/vspace/border, frame target, accept, other charsets and
+media controls are not fully implemented. Link visit colors use a
+bounded, in-memory session history; exact resolved URLs are compared.
+No permanent history or active-link state. Foreground and background
+use RGB or approximated xterm-256/ANSI-16 palette values. Named colors
+include the original HTML palette and selected additional familiar
+names; #RGB, #RRGGBB and bare RRGGBB are supported. All historical
+browser color parsing quirks are not reproduced. Event attributes do nothing. A style attribute
+is ignored and contributes to the warning count. Border thickness is
+represented as a single character border; spacing/padding are bounded
+logical-pixel approximations. No new markup syntax invented.
+
+TABLE LAYOUT LIMITS
+-------------------
+Grid maximum: 256 rows, 32 columns, eight nested grid levels, 2048
+attempted grids per document. Each cell is laid out with the same text
+renderer; wide/complex cells wrap. Width and height are sizing hints;
+nowrap is prioritized when allocating widths but may wrap. Percent
+heights, exact graphical pixel dimensions, row baseline measurement,
+justify spacing, multi-character border thickness and full conventional
+browser layout quirks are not implemented. Cell padding is bounded to
+four columns and two rows; cellspacing is similarly bounded. Horizontal
+separators occupy at least one column between independent cells. Row
+spans are clipped to their row group. Column width assignment and span
+sizing are deterministic terminal approximations, not pixel equivalence.
+Grid layout may fail over to labeled linear text under resource limits.
+The global intermediate glyph operation budget is 2,400,000.
+
+PARSER AND DIAGNOSTICS
+----------------------
+UTF-8 is decoded with invalid sequences replaced. All 252 HTML 4 named
+entities plus apos are decoded; decimal and hexadecimal references work.
+Explicit semicolons are required for entity decoding. This is not a full
+HTML5 parser or XML parser. It handles a limited set of optional closing
+tags and malformed input recovery; the exact HSML grammar and strict
+validator remain to be ratified. The i command shows a warning count, not
+line-numbered validation diagnostics. Source viewing is sanitized to
+prevent terminal controls, not a byte-for-byte file export.
+
+RESTORATION PHASE - NEXT WORK
+----------------------------
+1. Audit the complete historical HTML tag inventory and compatibility
+   register; record external versions and actual browser behavior.
+2. Extend tests for every historical tag and attribute, including omitted
+   end tags, legacy table options and restoration cases.
+3. Continue table conformance cases and refine terminal layout,
+   including legacy attribute combinations, border spacing, font size
+   approximations and any malformed-markup compatibility gaps.
+4. Complete basefont/spacer terminal semantics; settle safe marquee,
+   blink and frame behavior without promising impossible graphical output.
+5. Complete remaining form gaps (image coordinate submission, frame
+   targets, charset/accept, exact focus/label semantics and editor behavior).
+6. Define exact parsing, entity, charset, Unicode/bidi and fallback rules.
+7. Test on OpenBSD and Crostini; run adversarial testing and security review.
+8. Ratify a restoration-complete conformance level before new syntax.
+
+The graphical limitations of terminal rendering must not invalidate
+historical syntax in the language. Conversely, displaying an element's
+children is not equivalent to restoring its original function.

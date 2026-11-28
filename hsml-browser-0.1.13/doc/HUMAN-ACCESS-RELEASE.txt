@@ -1,0 +1,57 @@
+HISTORICAL RELEASE RECORD: licensing was pending at the time of this
+report. IALA Version 3 is now adopted; see LICENSE-STATUS.txt.
+
+HSML HUMAN ACCESS AND PUBLIC IMPLEMENTATION INCREMENT
+Browser 0.1.11 / hsmld 0.1.8-r1 (executable 0.1.8)
+EARLY ALPHA - UNDER DEVELOPMENT
+
+BASELINE
+All nine previous TLS release manifest entries matched. The browser code
+changes are limited to main.c, parse.c and version in hsml.h. No new markup,
+wire changes, runtime dependencies or changed TLS/POST policy. Server C
+source compared byte-for-byte identical to the 0.1.8 source. This is a
+server documentation/example revision, not a new daemon executable release.
+
+ACHIEVEMENTS
+1. Public implementation: stand-alone draft specification set, byte-level
+   examples, test/compatibility evidence policy and reproduction guide.
+   Not published to a public website; legal permissions pending.
+2. Licensing: exact publisher-supplied IALA version 3 candidate preserved;
+   no operative grant assigned, no OSI approval claimed. See status notice.
+3. International language support: UTF-8 locale diagnostic, optional
+   leading UTF-8 BOM skipped for markup only, multilingual fixtures and
+   input tests. No conversion, full bidi/shaping or translated UI yet.
+4. Accessibility: --accessible uses line mode, no ANSI effects/blink/saved
+   movement hotkeys, default Ctrl-C cancellation, labelled numbered form
+   actions and accurate line-mode prompt guidance. No certification and
+   no actual assistive-technology/user testing yet.
+5. Backward compatibility: no syntax/transport changes. Existing seven
+   synthetic fixtures at three widths and four color modes (84 cases)
+   gave byte-identical outputs with 0.1.10 and 0.1.11. Label additions and
+   BOM handling are deliberate differences and have separate tests.
+   Optional Chromium 144.0.7559.96 probe did not finish in the container;
+   no new external-browser support claim. Firefox/Safari/Edge not tested.
+   The optional test harness refuses root and requires a normal browser
+   sandbox; its probe results remain unverified.
+6. Independent verification: reproducible paired/raw-socket/TLS/storage
+   tests, refreshed source map and tour, checksum manifest. These are
+   developer-run tests, not an independent auditor's assessment.
+
+ACTUAL TEST RESULTS (Linux container)
+GCC, -O2 -std=c99 -Wall -Wextra -Wpedantic -Werror: both builds passed.
+Browser regular make check-all prior to adding the new target: passed.
+New tests/accessibility.py separately: passed both groups, including real
+PTY plain mode, multilingual form entry, labels, password masking and
+Ctrl-C cancellation, no ANSI ESC, BOM/locale checks. Numeric entities were verified by the existing parity suite.
+Clang warning-as-error ASan/UBSan build and the two new access groups:
+passed. This was a targeted sanitizer rerun; not a repeat of all previous
+TLS-release sanitizer tests. Existing browser parity suite tested all
+252 HTML4 names plus apos; wide and combining glyph tests passed.
+Paired server check: 188 assertions and 200 malformed trials passed.
+TLS paired suite: 36 assertions passed.
+Storage fault injection: both expected failure cases passed.
+Existing 84 rendering equivalence cases passed, no speed claim made.
+Actual OpenBSD, Crostini device, independent audit, real screen reader,
+complete grammar, full parity, signed releases and license activation
+remain outstanding. The collector stays loopback-only. No new claims of
+production readiness.

@@ -1,0 +1,274 @@
+HSML/1.0 - HUMAN SCALE MARKUP LANGUAGE TRANSFER PROTOCOL
+Original HSML text licensed under IALA Version 3; see LICENSE.
+Transport draft 0.6 | EARLY ALPHA - UNDER DEVELOPMENT
+
+1. PURPOSE
+HSML (Human Scale Markup Language) defines documents. The Human Scale
+Markup Language Transfer Protocol defines native document delivery.
+This draft uses hsml:// and hsmls:// with an independent wire protocol,
+not an alias or redirect to HTTP. No new
+markup tags or attributes are introduced. Historical restoration remains
+frozen against new markup. The founding markup inventory and restoration
+policy remain intact.
+This revision supersedes the previous HWTP scheme and wire identifier.
+Old HWTP/1.0 requests are not compatible.
+
+2. ADDRESSING
+    hsml://hostname/
+    hsml://hostname/path/index.hsml
+    hsml://hostname:48780/path/
+    hsmls://hostname/
+    hsmls://hostname:48781/path/
+    hsml://[::1]/
+Default TCP ports: 48780 for hsml:// (plaintext), 48781 for hsmls://
+(TLS). Both are project-selected configurable ports, not IANA assignments. DNS and IP addresses are unchanged. The default server
+bind is 127.0.0.1. An IPv6 bind is available explicitly. A URL without a
+path uses /. Relative links resolve against the current URL; fragments
+are local navigation and not transmitted. Explicit http:// and https://
+links remain optional compatibility paths in HSML-browser. The native
+server never serves HTTP and does not need ports 80 or 443.
+
+3. WIRE FORMAT
+One request per connection, over TCP or TLS over TCP according to the
+URL scheme. ASCII application request/header framing;
+CR LF (bytes 13,10) ends each line. A blank line ends the headers.
+Request example (the displayed lines use ordinary text line endings):
+
+    GET /index.hsml HSML/1.0
+    Host: localhost:48780
+    Connection: close
+
+An origin-form absolute path (with optional query) follows GET, HEAD,
+or POST.
+The Host field is mandatory and must occur once. Methods and version
+are case-sensitive. Header names are case-insensitive. Request targets
+are limited to 4096 bytes; encode non-ASCII filename bytes and spaces
+with percent encoding. A query is not part of the local filesystem path.
+GET and HEAD have no request body. Surplus bytes already received
+with a request, including the last POST body read, are rejected.
+The receiver does not wait for EOF or process a second request.
+POST is optional, and requires one
+decimal Content-Length and one Content-Type. See section 7. No transfer
+coding, upgrade, folded headers, proxy requests, cookies or
+authentication are defined.
+
+Successful response example (the body is exactly 12 bytes, no newline):
+
+    HSML/1.0 200 OK
+    Content-Type: text/hsml; charset=UTF-8
+    Content-Length: 12
+    Connection: close
+
+    <b>Hello</b>
+
+Content-Type and decimal Content-Length are required and unique.
+Length counts body octets, not characters. GET transfers that many
+bytes. HEAD returns the same metadata but no body. No compression,
+chunking, streaming, multiplexing or persistent connections. The server
+closes the connection; the browser bounds reads to Content-Length and
+rejects truncation and extra bytes in the same received block,
+including for redirects and errors. Error/redirect bodies are discarded
+without rendering. Other
+bounded informational headers may be ignored. Error replies use the
+same native framing; an ordinary HTTP request is rejected with 505.
+
+4. CONTENT AND STATUS
+Native HSML media type: text/hsml; charset=UTF-8 (project-defined).
+.hsml, .html and .htm are served as text/hsml.
+Text/plain is literal text. The browser accepts UTF-8 or US-ASCII
+charset declarations. The server may deliver other files with media
+types but this browser release renders only native markup and text.
+The server serves original bytes, not rewritten HTML.
+200 success; 201 collected/created; 301 directory redirect; 400 bad request; 403 forbidden;
+404 missing; 405 unsupported method; 408 timeout; 411 length required;
+413 content too large; 414 target too long; 415 unsupported media type;
+417 unsupported expectation; 431 headers too large; 500 internal error;
+505 unsupported protocol version; 507 collection storage limit. The client accepts 301, 302, 303,
+307 and 308 redirects with Location, at most five redirects, restricted
+to native hsml:// or hsmls:// destinations. A plaintext native redirect
+may upgrade to hsmls://, but an encrypted native redirect must stay
+encrypted. Explicit reader-selected links can cross schemes.
+Other HTTP-like status numbers have no additional required semantics.
+Directory URLs redirect to trailing / and select index.hsml before
+index.html. Relative links remain native without special markup.
+
+5. IMPLEMENTATION LIMITS
+hsmld: 16 KiB headers, 100 fields, 256 MiB file limit, bounded workers,
+read/write deadlines, unprivileged static service and safe openat
+path traversal. Optional loopback POST collection is bounded to 64 KiB URL-encoded
+or 1 MiB multipart, plus aggregate quotas. Browser: 16 KiB headers, 100 fields, 2 MiB source,
+bounded connection (10s) and transfer (30s per hop), maximum five
+redirects. Native TCP connections do not use HTTP proxy environment
+variables. Browser requests are cancellable using its signal policy.
+No server-side scripting or CSS/JavaScript execution in the native reader.
+
+6. COEXISTENCE AND SECURITY
+httpd continues serving ordinary HTML on its existing ports. The same
+public document tree may be served by both daemons, each read-only as
+appropriate. HSML files delivered over HTTP(S) to conventional browsers
+may use text/html as before. Native HSML and HTTP are distinct services.
+Existing HTTP reverse proxy configurations cannot interpret HSML.
+The hsml:// scheme is plaintext and unauthenticated. The hsmls:// scheme
+provides TLS transport with server identity verification (section 9).
+Both are early alpha. Keep the server on loopback; use SSH forwarding
+for remote development. Do not expose this unreviewed service directly
+to the public Internet. Port allocation/registration remains future work.
+No changes to DNS, httpd, relayd or firewall are required for local use.
+
+7. HISTORICAL FORM TRANSMISSION (EXPERIMENTAL)
+The HSML/1.0 wire identifier is unchanged. A server that supports only
+GET/HEAD remains compatible with static retrieval. Form processing is
+optional. Servers may reject POST with 405.
+
+    POST /submit HSML/1.0
+    Host: 127.0.0.1:48780
+    Content-Type: application/x-www-form-urlencoded
+    Content-Length: 18
+    Connection: close
+
+    message=Hello+HSML
+
+The illustrative body is exactly 18 ASCII bytes, with no final newline.
+
+Ordinary name=value pairs are separated by &, with spaces encoded as +
+and other bytes percent-encoded. Repeated names and order are meaningful.
+The client uses UTF-8 before encoding and sends CR LF for form line
+breaks. The receiver validates independently, including valid UTF-8 in each
+decoded name and value, with no NUL, DEL, C1 controls or other C0
+controls except TAB, LF, CR and FF. An empty set of successful
+controls may have Content-Length: 0. Multipart file transfer is defined
+in section 8; compressed content encoding is not supported. The receiver must
+bound its inputs and must not automatically execute submitted data.
+
+A 200 or 201 response with a renderable document indicates that the
+receiver reports success. Its processing policy is server-specific.
+An unsuccessful or missing response must not cause an automatic retry:
+a server may have accepted the data before the response was lost.
+The browser does not automatically redirect or replay POST, and refuses
+reload of a POST response. The URL-only history excludes POST
+responses instead of substituting a GET for a POST result. GET form submission uses a query and should
+not cause storage or other changes in a conforming form service.
+
+hsmld 0.1.8 implements an optional, loopback-only POST /submit receiver.
+For ordinary forms it requires an exact application/x-www-form-urlencoded
+Content-Type (no parameters), an explicit private spool selected by the
+administrator, and 0..65536 body bytes. It checks encoded syntax and decoded UTF-8/control-byte validity,
+stores the encoded bytes
+verbatim in a private file, and returns 201 with a static confirmation.
+It does not process GET queries or provide a general application backend.
+The fixed endpoint and spool are implementation policy, not mandatory
+HSML language features. See the hsmld README for bounds and limitations.
+The browser restricts form submissions to HSMLS, HTTPS or literal loopback in
+this alpha; destinations are checked before review and again before
+transfer. Non-loopback plaintext network documents cannot submit forms.
+Non-loopback network documents cannot submit to literal loopback services.
+Encrypted network pages cannot submit to plaintext destinations.
+Local files and literal loopback pages retain the explicit-review path.
+Loopback HTTP retrieval and all form transfers bypass configured proxies.
+These are client security policies, not new markup or wire requirements.
+Native encrypted transfer is implemented (section 9). The hsmld
+collector stays loopback-only even when TLS is enabled. Use test data only.
+
+8. MULTIPART FORM SUBMISSION (BOUNDED HISTORICAL PROFILE)
+POST may use multipart/form-data; boundary=TOKEN. TOKEN is 1..70 ASCII
+letters, digits, hyphens, underscores or periods, optionally quoted.
+The complete body is at most 1048576 octets. No MIME preamble or
+epilogue, nested multipart, folded headers or transfer encodings.
+Each part starts with --TOKEN followed by CR LF. Its first header is
+Content-Disposition: form-data; name="FIELD". A file part also has
+; filename="BASENAME" and may have an ASCII Content-Type header. The
+browser sends application/octet-stream for files. A blank line follows
+part headers, then data, then CR LF. The final delimiter is --TOKEN--
+followed by CR LF, with no further data. The server accepts at most
+2048 parts and 16384 header bytes per part. Text is valid UTF-8 under
+section 7 rules; file content is opaque bytes. Quoted field names and
+filenames must be UTF-8 without quote, backslash or control bytes;
+no escaping/extended parameter syntax in this increment. Empty file
+selection is represented by an empty filename and zero bytes. This
+is a restricted multipart profile, not full general-purpose MIME.
+
+Client file selection is deliberate and local. Only the basename is
+transmitted; author markup cannot select a file. The client snapshots
+selected bytes and reviews basename and byte count before transfer.
+It generates a random boundary and checks for collisions. Repeated
+names and order are preserved. Client and receiver impose size limits.
+
+hsmld saves multipart submissions as private submission-*.mime files:
+Content-Type and Content-Length headers, blank line, exact body.
+It never unpacks, executes or publishes a file using a supplied name.
+The same explicit /submit policy applies to both encodings. Collection
+is bounded by default to 64 MiB and 1024 records, including stale temp
+files, with configurable -Q byte and -M file limits. A service-user-owned
+private spool and process-owned lock serialize quota check and
+publication. Full collection returns 507; deletion frees space.
+The byte limit counts stored headers too. An OS filesystem quota and
+monitoring remain prudent; no total disk allocation guarantee.
+
+Before reporting 201, hsmld 0.1.8 synchronizes the file contents and
+the spool directory. A publication followed by a directory-sync error
+returns 500 and retains the record; absence of success is not proof of
+absence of storage. Stored records are not encrypted at rest by hsmld.
+
+
+9. NATIVE TLS PROFILE (HSMLS)
+Native encrypted addresses are hsmls://host/path, default TCP 48781.
+The case-insensitive scheme selects TLS from the first byte. There is
+no STARTTLS or automatic scheme probing. After the TLS handshake, both
+sides send exactly the same HSML/1.0 application bytes as section 3.
+The protocol does not negotiate HTTP, send an HTTP request, or use an
+HTTP proxy. No new markup, wire version or application header is needed.
+
+Minimum TLS version: TLS 1.2. TLS 1.3 is supported when available in
+both libraries. Older SSL/TLS versions are not allowed. Use authenticated
+AEAD and forward-secret ECDHE cipher suites for the hsmld TLS 1.2 server;
+TLS 1.3 uses the TLS library's policy. Compression is disabled. No
+application early data or client authentication. There is one request
+per connection; the implementation disables session resumption and
+renegotiation where the library provides controls. TLS library defaults
+and updates remain part of the security boundary.
+
+A client MUST authenticate the server certificate chain using its
+locally trusted CA configuration, verify the host or IP in the original
+URL, and reject invalid, expired, untrusted or mismatched certificates.
+The native browser uses libcurl CONNECT_ONLY, with peer verification
+and hostname verification enabled; no unsafe certificate override is
+provided. HSML_CA_FILE is an explicit local CA bundle override for
+native TLS only, useful for a private test CA. A document cannot set it.
+Use an ordinary trusted certificate with the correct identity and full
+intermediate chain for real deployment; never install an untrusted CA.
+There is no automatic CA discovery, trust-on-first-use, or downgrade
+fallback. A handshake failure is a failed retrieval, not an invitation
+to try plaintext. Normal redirects must not downgrade. TLS is not user
+or client authentication, anonymity, or proof of site trustworthiness.
+
+hsmld selects exactly one mode per listener. Supply both -C certificate
+chain (PEM) and -K private key (PEM) for TLS mode; if neither is given,
+the listener is plaintext. A missing option, unusable key/cert, or
+mismatched pair prevents startup. The key must be an unencrypted PEM
+regular file, single-link, owned by the service account, mode 0600,
+outside the document root; it is opened without following a final
+symlink. The service user must control its private directories. The
+certificate chain file is an administrator-controlled certificate-only
+file. Certificate renewal/rotation requires restarting the listener.
+No certificate issuance or ACME client is bundled. Do not put keys or
+any secrets in a published tree. Multiple ports require separate
+server processes, with independent worker limits. No automatic HTTP
+or native plaintext listeners are created by TLS mode.
+
+The server bounds the TLS handshake and header/body read using one
+absolute request deadline, and bounds the response write separately.
+Its final close_notify attempt has a one-second limit. The client uses
+its existing 10-second connect and 30-second application deadlines;
+it reads through the TLS library before waiting on socket readiness to
+handle buffered decrypted bytes. The application requires exact declared
+body length, but does not wait for later bytes or a peer close_notify
+once that length is accepted. No response reuse or POST replay.
+
+Test locally with both programs, a temporary CA and a matching cert:
+    make check-tls HSML_BROWSER=/absolute/path/to/hsml-browser
+See the AUDIT-TOUR.txt and SOURCE-MAP.txt in the source packages. Native
+TLS is implemented, not a production security certification. Direct
+OpenBSD/LibreSSL and other TLS backend tests remain outstanding, as do
+independent review, OS sandboxing, authentication and public-abuse
+hardening. The browser does not claim comprehensive certificate
+revocation checks beyond the TLS backend's configured trust policy.

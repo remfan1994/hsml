@@ -1,0 +1,128 @@
+.Dd November 27, 2026
+.Dt HSML-BROWSER 1
+.Os
+.Sh NAME
+.Nm hsml-browser
+.Nd terminal reader for Human Scale Markup Language
+.Sh SYNOPSIS
+.Nm
+.Op Fl -dump | Fl -source
+.Op Fl -width Ar columns
+.Op Fl -color= Ns Ar MODE | Fl -ansi | Fl -no-color
+.Op Fl -blink
+.Op Fl -links
+.Op Fl -cli | Fl -menu | Fl -line | Fl -accessible
+.Op Fl -signals | Fl -no-signals
+.Op Fl -no-keys
+.Op Fl -no-config
+.Ar file-or-url
+.Sh DESCRIPTION
+.Nm
+reads local regular files, native HSML documents, and HTTP or HTTPS
+documents. Native HSML/1.0 uses hsml:// (plaintext, port 48780) or
+hsmls:// (TLS 1.2 or later, port 48781). Both ports are configurable.
+TLS verifies the certificate chain and host; there is no downgrade.
+Keep plaintext on loopback or use SSH forwarding for development.
+It renders traditional document markup directly, without CSS or script
+execution. This early alpha release is under development and provides partial restoration
+of historical HTML features and is not a complete HSML implementation.
+When both standard input and output are terminals, the program offers
+a fullscreen VT reader, unless line mode is selected. Otherwise it
+writes a plain text rendering.
+.Pp
+The options are:
+.Bl -tag -width "--no-color"
+.It Fl -dump
+Render without the interactive prompt.
+.It Fl -source
+Print source with terminal control characters replaced.
+.It Fl -width Ar columns
+Set layout width between 20 and 240.
+.It Fl -ansi
+Force 24-bit ANSI color output, even for redirected output.
+.It Fl -color= Ns Ar MODE
+Choose 24, 256, 16, or auto for terminal color capability.
+.It Fl -no-color
+Suppress ANSI attributes.
+.It Fl -blink
+Request terminal blink for legacy blink elements.
+.It Fl -links
+Print numbered link targets after a rendering.
+.It Fl -cli
+Escape opens the command prompt (default).
+.It Fl -menu
+Escape opens the browser menu.
+.It Fl -line
+Use the original line-command pager.
+.It Fl -accessible
+Use the line-command pager without ANSI style, blink or saved movement
+hotkeys. Ctrl-C cancels unless signals are explicitly overridden.
+.It Fl -locale-info
+Report the active character locale and encoding, then exit.
+.It Fl -signals
+Ctrl-C cancels the current prompt or transfer.
+.It Fl -no-signals
+Ctrl-C exits with status 130 (default).
+Ctrl-Z always suspends after terminal restoration.
+.It Fl -no-keys
+Ignore saved hotkeys for this session.
+.It Fl -no-config
+Keep settings and user commands in memory only.
+.It Fl -about
+Show project information and Bloodguilt Curse warning.
+The warning also appears at interactive startup and exit, not in dump or source output.
+.It Fl -version
+Print the version.
+.It Fl -help
+Print command line help.
+.El
+.Sh MOVEMENT
+Arrow keys or hjkl move; Left/Right or Tab/Shift-Tab select links;
+Enter follows the selected link or advances a page. Page keys scroll,
+Home/End go to document ends, b/f navigate history, / searches.
+Escape opens Command> or a menu. In auxiliary viewers Escape returns.
+Ctrl-Z suspends and fg resumes. Ctrl-C exits or cancels as configured.
+.Sh COMMANDS
+Use list or help NAME for the command inventory.
+Use open FILE-OR-URL, back, forward, reload, follow NUMBER, links,
+source, info, find TEXT, top, end, quit and browse.
+The former short command names remain available in Command>.
+Use settings, toggle-esc and toggle-signals to inspect/change settings.
+Use bind KEY COMMAND, unbind KEY and bindings for user hotkeys.
+Use define NAME COMMAND, undefine NAME, and functions [reload] for
+custom commands. Canonical names cannot be redefined; synonyms can.
+No shell execution or automatic execution of saved definitions.
+Settings and definitions are saved as private plain text in
+.Pa ~/.config/hsml-browser/config
+or the corresponding XDG_CONFIG_HOME path. See README for details.
+.Sh FORMS
+Use Tab and Shift-Tab to select links or live form controls; Enter
+activates them. Use the forms command to list forms and form NUMBER
+to open the optional numbered control view. Select a local regular
+file explicitly for multipart POST. Submission requires review and
+confirmation. The complete multipart body is limited to 1 MiB.
+Forms require HSMLS, HTTPS or literal loopback HTTP/HSML.
+Encrypted source pages cannot submit to plaintext. Forms on non-loopback plaintext network
+pages are disabled; public network pages cannot submit to literal
+loopback services. Review identifies the source and destination.
+Native POST can be collected by hsmld 0.1.8
+when its private spool is enabled. POST response reload is refused and
+POST confirmations are excluded from URL-only history. See the form
+compatibility profile in the source distribution.
+.Sh ENVIRONMENT
+.Bl -tag -width HSML_CA_FILE
+.It Ev HSML_CA_FILE
+Optional local PEM CA bundle for native HSMLS only. If unset, use
+the TLS backend trust configuration. Never disables verification.
+.El
+.Sh LIMITS
+Documents are limited to 2 MiB. HTTP requests time out after 30 seconds.
+The parser, layout, links and history are bounded. TLS certificates and
+host names are verified. Ordinary core files are disabled, and owned
+form data are wiped before release where possible. There is no sandbox.
+There is no automatic resource loading or form
+submission. Images and media are represented by text and links.
+Tables support spans, nesting, alignment and legacy attributes within
+character-cell and resource limits; unfit tables use linear fallback.
+.Sh EXIT STATUS
+.Ex -std

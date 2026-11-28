@@ -1,0 +1,33 @@
+HSML PROJECT LICENSE - IALA VERSION 3
+Adopted by the publisher on November 27, 2026.
+
+The original HSML browser and server source, specification text,
+documentation, examples, tests and build files in these distributions are
+shared under the Insha-Allah License Agreement, Version 3 (IALA 3).
+The complete, unmodified license is in LICENSE in the distribution root.
+SHA-256 of the exact LICENSE text:
+0e538c9a51f8af8aec8fbdb6d911498b962a23abb52a50ad8994160979a527a8
+
+Independent implementations and translations are permitted under the
+terms of that license. No registration, royalty, religious test or
+further permission is required for the original licensed material.
+This notice applies only to material the publisher is entitled to license.
+It does not relicense third-party code, standards, trademarks, patents
+or documents authored by other people. Existing third-party notices and
+licenses remain in force. The license is not represented as OSI-approved;
+legal effect in every jurisdiction and patent clearance are not guaranteed.
+
+DEPENDENCIES AND PROVENANCE
+Browser: system C/POSIX and libcurl. Server: system C/POSIX and SSL/crypto
+(OpenSSL or LibreSSL depending on platform). Tests use Python, shell and
+system tools, including optional Chromium and compiler sanitizers. These
+external components retain their own licenses and are not relicensed here.
+Historical HTML specifications are references, not incorporated licenses.
+https://curl.se/docs/copyright.html
+https://www.openssl.org/source/license.html
+https://www.libressl.org/
+
+Earlier dated audit/test reports describe their original releases; any
+pending-license statements in those reports are superseded by this notice.
+IALA 3 remains adopted. The notice update changes no HSML wire or markup
+specification, licensing scope or security guarantees.

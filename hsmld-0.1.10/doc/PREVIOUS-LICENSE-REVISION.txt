@@ -1,0 +1,14 @@
+hsmld-0.1.8-r2
+EARLY ALPHA - UNDER DEVELOPMENT
+
+IALA Version 3 adopted for original project materials.
+Complete license text preserved byte-for-byte.
+Technical specifications, source code and executable version unchanged.
+Old audit reports are retained as historical evidence.
+Verification: all three baseline archive checksums matched; all three LICENSE
+files match the original publisher-supplied candidate exactly. Shared current
+specifications match across distributions. Both C programs compiled with GCC
+warnings treated as errors and produced byte-identical executables to their
+respective baseline builds. Staged installation and uninstallation verified
+both license documents. Full runtime and sanitizer suites were not repeated
+for this license-only revision. No independent legal review or OSI approval.

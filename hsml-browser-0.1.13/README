@@ -1,0 +1,458 @@
+hsml-browser-0.1.13
+==================
+
+SOURCE AUDIT - START HERE
+-------------------------
+Read AUDIT-TOUR.txt for a guided walk through actual execution paths,
+security boundaries, open risks, dependencies and independent checks.
+SOURCE-MAP.txt points to the exact functions in this source package.
+The human-scale principle applies to source code too. Native TLS uses
+standard libraries and a separate hsmls:// scheme. This is a bug-fix release;
+see doc/BUGFIX-REPORT.txt and doc/TEST-RESULTS.txt.
+TLS-SETUP.txt documents operation and certificate provisioning.
+Auditability and TLS are not production security certifications.
+
+The independent terminal reference browser for Human Scale Markup
+Language (HSML). EARLY ALPHA - UNDER DEVELOPMENT.
+This is a restoration development release, not a conformance release.
+
+PUBLIC IMPLEMENTATION AND ACCESS
+--------------------------------
+HSML-PUBLIC-IMPLEMENTATION-0.1.txt is the public-facing draft profile;
+HSML-ACCESSIBILITY-0.1.txt describes existing syntax, tested access and
+international language limitations. REPRODUCE.txt provides independent
+review/test instructions. LICENSE contains the adopted, unmodified IALA Version 3;
+LICENSE-STATUS.txt explains scope and third-party licensing.
+
+BLOODGUILT CURSE
+----------------
+Killing cows is wrong because cows aren't killers.  https://bloodguiltcurse.net has the Bible study of the bloodshed of the innocent.
+
+PURPOSE
+-------
+HTML should be human-scale. Ordinary people should be able to author and
+publish documents using a plain text editor and a conventional server.
+HSML preserves existing HTML, restores useful discontinued features and
+keeps future developments within human scale.
+
+RESTORATION FREEZE
+------------------
+No new markup tags or invented markup attributes are introduced in this
+release. Historical attribute/element combinations are being restored. New
+syntax is frozen until the legacy restoration phase is complete. The
+founding reference is included with the updated project name and
+transport. doc/IMPLEMENTATION.txt is the separate browser implementation
+register. It records actual support,
+partial support, planned work and deliberate exclusions. Browser behavior
+is not a replacement for the language specification.
+
+HSML pages aim to remain readable in ordinary browsers where the shared
+HTML subset permits. Other websites need not work in HSML-browser.
+
+BUILD
+-----
+Requirements: a C99 compiler, make, POSIX libc, libcurl (7.62 or newer)
+with development headers and HTTPS support, and pkg-config. No ncurses,
+GUI, HTML engine, CSS engine, JavaScript, Python or Node.js is required
+for the program. Python 3 and openssl are optional developer test tools.
+
+On Debian/Crostini, if the development dependencies are not installed:
+
+    sudo apt install build-essential pkg-config libcurl4-openssl-dev
+
+On OpenBSD, install the curl package and ensure pkg-config and the C
+compiler are available. If pkg-config cannot locate libcurl, set the
+Makefile variables CURL_CFLAGS and CURL_LIBS to the installed library's
+compiler and linker flags. The publisher has confirmed an earlier build
+and local page retrieval on OpenBSD. This revision includes the SIGWINCH
+visibility correction in terminal.c; its native OpenBSD build and full
+regression suite still need verification.
+
+    make
+    make check
+    ./hsml-browser --version
+    ./hsml-browser examples/index.hsml
+
+Install for the current user (ensure $HOME/.local/bin is in PATH):
+
+    make PREFIX="$HOME/.local" install
+    hsml-browser --version
+
+Uninstall from the same prefix:
+
+    make PREFIX="$HOME/.local" uninstall
+
+For a system installation, use the default /usr/local prefix with the
+appropriate administrative permissions. Installation never overwrites
+other browser programs. DESTDIR is supported for packaging.
+
+USAGE
+-----
+    hsml-browser ./index.hsml
+    hsml-browser hsml://localhost/
+    hsml-browser hsmls://localhost/
+    hsml-browser https://example.org/
+    hsml-browser --dump --width 80 ./index.hsml
+    hsml-browser --dump --links ./index.hsml
+    hsml-browser --dump --ansi ./index.hsml
+    hsml-browser --color=24 examples/traditional.hsml
+    hsml-browser --color=256 examples/traditional.hsml
+    hsml-browser --color=16 examples/traditional.hsml
+    hsml-browser --source ./index.hsml
+    hsml-browser --help
+    hsml-browser --locale-info
+    hsml-browser --accessible examples/accessibility.hsml
+    hsml-browser --accessible --dump --links examples/accessibility.hsml
+
+INTERACTIVE CONTROLS
+--------------------
+--accessible is a plain line-command session: no screen clearing, ANSI
+color, blink or saved movement hotkeys. Ctrl-C cancels unless overridden.
+Use links and forms to read numbered actions, form NUMBER to edit, and
+quit to exit. On a pipe use --accessible --dump --links.
+--locale-info reports the active character encoding; select an installed
+UTF-8 locale for wide/combining character layout. See the access profile.
+
+The default on a VT/xterm-compatible terminal is a fullscreen reader,
+implemented with POSIX termios and fixed ANSI sequences, without curses.
+The startup Bloodguilt Curse notice can be dismissed with Enter or Esc.
+It also appears in About, --about and on interactive exit.
+Dump, source and version output remain free of the application notice.
+The same notice appears in About and after interactive exit. It never
+changes a document or appears in --dump or --source output.
+
+    Up/Down, k/j, Ctrl-P/N   scroll a line
+    Left/Right, h/l          previous/next link
+    Tab / Shift-Tab          next/previous link
+    Enter                    follow selected link, otherwise next page
+    PgUp/PgDn, p/n, y/v      page up/down; Space also pages down
+    Home/End, g/G            beginning/end
+    b/f                      back/forward through history
+    /                        find text (case-sensitive)
+    ?                        navigation help
+    Esc                      Command> or menu; Esc from a viewer returns
+    q                        quit confirmation (or return from viewer)
+
+Command> accepts a named command or numbered link. Enter on an empty
+prompt returns to movement; Esc from the prompt asks whether to quit.
+Use Up/Down for session command history, Left/Right, Home/End, Backspace
+and Delete to edit. Ctrl-U clears the prompt. Bracketed paste is accepted
+as data in prompts, not as commands; overlong input is discarded.
+
+    open [FILE-OR-URL]   open; prompts if omitted (g/read/goto synonyms)
+    back / forward      reload earlier/later history entry (b/f)
+    reload              reload document (r)
+    up / down           scroll one line
+    next-page / previous-page (n/p)
+    top / end           first/last screen (t/e, bof/eof)
+    follow NUMBER       follow link; bare NUMBER also works
+    links               list destinations (l)
+    source              sanitized source viewer (s)
+    info                document details (i)
+    find [TEXT]         search, prompts if omitted; /TEXT also works
+    help [COMMAND]      help or command details
+    list [WORD]         list built-in commands, optionally filtered
+    settings [show]     settings menu or current/saved values and path
+    toggle-esc          switch Escape between menu and command line
+    toggle-signals      switch Ctrl-C between Exit and Cancel
+    about               information and Bloodguilt Curse warning
+    suspend             restore terminal and suspend; resume with fg
+    quit                quit (q, q!)
+    browse              return from auxiliary viewer
+
+Use --menu to open a menu with Esc, or --cli to open Command> (default).
+Menu: arrows/jk select, Enter/l opens, Esc/h returns; number then Enter
+selects a row. Help > Settings shows both switches and the saved path.
+Settings persist when changed through their toggle commands. --menu,
+--cli, --signals and --no-signals override them for a launch without
+saving those overrides. --signals makes Ctrl-C cancel a prompt or
+interrupt an active document transfer; --no-signals (default) exits
+with status 130. Ctrl-Z always restores the terminal and suspends; fg
+resumes. Interrupts during initial document loading, before entering the
+interactive interface, use the operating system's normal signal behavior.
+The libcurl progress callback cancels transfers as soon as it is called;
+blocking DNS resolution may delay cancellation on some libcurl builds.
+Esc, Ctrl-C and Ctrl-Z cannot be rebound.
+
+USER HOTKEYS AND COMMANDS
+-------------------------
+No user hotkeys are installed by default. Assign them in Command>:
+
+    bind F2 reload
+    bind Alt-L links
+    bind Ctrl-Right next-page
+    define scv open https://remfan1994.github.io/strawberry-creek-voices/en/
+    bind F3 scv
+    bindings
+    functions
+    help scv
+    unbind F3
+    undefine scv
+
+Keys: ordinary printable keys, F1-F12, arrows, Home, End, PgUp, PgDn,
+Insert, Delete, Tab, Shift-Tab, Enter, Space, Backspace, Ctrl-letter
+(except reserved/control duplicates), Alt-character and common xterm
+Ctrl/Alt-arrow sequences. Ctrl+X and Alt+X spelling also accepted.
+Terminal interception/escape sequences vary; not every terminal sends
+every key. Bindings apply only in movement/viewer mode, not prompts or
+menus. --no-keys disables all saved bindings for the current launch.
+
+    define NAME COMMAND
+    undefine NAME
+    functions [reload]
+
+Names are lowercase ASCII; existing punctuation synonyms ? and q! are
+also allowed. Canonical commands are reserved. A custom name can replace
+a factory synonym in Command>; undefine restores the synonym. Default
+movement keys are separate from command names; use bind to replace one.
+Definitions execute one browser command (possibly another custom name)
+only when explicitly invoked. Expansion is limited to 16 steps, with
+cycles rejected at that limit. Custom names take no additional arguments.
+No shell, external program execution, scripts or automatic commands.
+
+Saved settings, keys and definitions are inert plain text in:
+
+    $XDG_CONFIG_HOME/hsml-browser/config
+    ~/.config/hsml-browser/config  (when XDG_CONFIG_HOME is unset)
+
+The program creates a private 0700 app directory and 0600 file as needed.
+It refuses unsafe files, hard links and symbolic links at the final config path.
+Updates lock the private directory (nonblocking flock), create a temporary
+file relative to that descriptor, and replace the file atomically. If the
+configuration is busy, try again. If changed externally, use functions reload.
+Programs ignoring the lock are not fully protected from races. Failed saves
+leave active settings/definitions unchanged. functions reload validates
+and reloads all saved settings without executing commands. --no-config
+keeps configuration changes in memory only, without reading or writing
+files. There are at most 64 bindings and 64 definitions. Uninstall leaves
+configuration intact for the user to remove manually if desired.
+
+Use --line for the original Enter-terminated line-command pager (also
+selected for TERM=dumb or absent TERM). It supports named commands and
+saved definitions, but not raw hotkeys or visual menus. Its old commands
+remain available. Nonterminal output selects plain dump mode.
+
+Relative destinations are resolved against the current document. An
+explicit open command with an absolute local path may open a local file.
+Remote document links may use HSML or HTTP(S), but not local files or
+other schemes. HSML redirects stay within HSML.
+Links are numbered in the rendered document. Fragments jump to the
+matching id or legacy named anchor. History reloads documents instead
+of caching their contents; same-document jumps now save the old position.
+
+The terminal must support UTF-8 and ANSI sequences for full available
+presentation. A UTF-8 locale is recommended (e.g. LC_CTYPE=en_US.UTF-8
+where installed). Use --no-color or NO_COLOR=1 for plain rendering.
+Default color mode is inferred from TERM and COLORTERM in interactive
+mode. Override with --color=24, --color=256, --color=16, --color=auto,
+or --no-color. --ansi is an alias for --color=24, including dumps.
+Explicit modes override automatic NO_COLOR detection. Color palettes
+and formatting support depend on the terminal emulator. There is no
+terminal palette reprogramming. Body background fills all columns of
+each displayed document line, including blank lines and alignment
+margins. Interface prompts retain terminal defaults. The body link
+and vlink colors are supported; visited links are tracked in memory
+only, for up to 256 successful resolved destinations in this session.
+The selected link is highlighted in reverse video when color is enabled;
+the historical active-link color (alink) is not yet implemented.
+--blink is opt-in, and requests terminal blink if the terminal supports
+it. Font sizes, font families, images, media and bidirectional layout
+are not faithfully reproduced in an ordinary character-cell terminal.
+See the implementation register for each limitation.
+
+TRADITIONAL TABLES
+------------------
+Try the new hand-written example with no CSS or scripting:
+
+    ./hsml-browser examples/traditional.hsml
+
+The layout engine renders nested tables, row and column spans,
+formatted multiline cells, links, top/bottom captions, row groups,
+column groups, width/height hints, padding/spacing, alignment, border,
+bordercolor, bgcolor, frame and rules. The renderer assigns widths
+within the available terminal columns. nowrap is a best-effort sizing
+preference, not permission to overflow the screen. Percent widths are
+relative to the containing available width; a very small requested
+width may expand to the minimum grid size. Approximate pixel conversion
+is 8 pixels per column and 16 per row. Padding and gaps are bounded.
+A visible border is one character thick. justify and baseline are
+approximated by left and top, respectively. Row and column group
+backgrounds and cell overrides are supported. Rowspans are clipped to
+their row group; rowspan=0 extends to its end. Table footer order is
+source order. Oversized, malformed or unfit grids produce a labeled
+linear fallback rather than discarding their readable contents.
+
+This is not pixel-exact graphical HTML, a complete HTML parser, or a
+finalized HSML rendering algorithm. Table limits are 256 rows, 32
+columns, eight nested grid layouts, and 2048 attempted grids per
+document. The layout work budget also bounds glyph copying during
+nested rendering. See doc/IMPLEMENTATION.txt and doc/CHANGES.txt.
+
+PUBLISHING
+----------
+Use UTF-8 source, ordinary hyperlinks and existing web servers. Serve
+.hsml documents with Content-Type: text/html; charset=UTF-8 when the
+same document is intended for conventional browsers. A .txt file or
+text/plain HTTP response is rendered literally. The browser also
+accepts application/xhtml+xml as markup but does not implement XML
+validation. Native HSML/1.0 uses TCP port 48780 by default and
+text/hsml; charset=UTF-8. Start hsmld 0.1.2 or later and use
+hsml://localhost/. Use hsml-browser hsmls://localhost/ with a TLS-enabled
+hsmld 0.1.8 or later (default port 48781). See TLS-SETUP.txt and
+doc/HSML-TRANSFER-REFERENCE-0.6.txt. Plaintext is development-only. The founding
+markup reference retains the restoration freeze; the transfer reference
+defines native delivery.
+
+No scripting, stylesheets, plugins, embedded executable content,
+automatic images/media, automatic form submission or automatic refresh.
+Forms support live document controls, with an optional separate numbered
+view: Escape, then forms or form NUMBER.
+See the historical form compatibility profile in doc/HSML-FORM-COMPATIBILITY-0.5.txt.
+This means many conventional
+websites will not work. This is deliberate, not a compatibility target.
+
+SECURITY AND LIMITS
+-------------------
+Untrusted markup is not executed. Output uses fixed, program-generated
+ANSI sequences; document text, links and source are decoded and terminal
+control characters are replaced. Network requests occur only when the
+reader opens a destination, plus bounded HTTP or HSML redirects. TLS
+peer and hostname verification and TLS 1.2 minimum are enabled. HTTPS
+starting URLs cannot redirect to HTTP; HSMLS cannot redirect to plaintext. Explicit form GET/POST is supported within the restrictions below.
+There are no cookie, authentication, automatic file upload, download, plugin or
+external command execution facilities.
+libcurl may use system trust settings and configured proxy environment
+variables for ordinary HTTP(S) retrieval, except literal loopback. All
+form requests bypass proxies. HSML/HSMLS use direct TCP or TLS over TCP, no HTTP proxy, and
+requires text/hsml or text/plain with Content-Length. HTTP(S) accepts
+text/html, text/plain, application/xhtml+xml (or missing content type). Declared HTTP character encodings
+other than UTF-8 and US-ASCII are rejected. A document's own meta
+charset is not used to transcode its bytes.
+
+Bounds: 2 MiB source, 50,000 parsed nodes, 96 parser stack levels,
+600,000 rendered glyphs, 20,000 lines, 4,096 links/anchors each,
+8,192-byte destinations, 2,400,000 intermediate/output glyph operations,
+5 redirects, 10-second connection timeout,
+30-second request timeout. Layout limits produce a truncation notice.
+Local files must be regular files. NUL-containing documents are rejected.
+No sandbox or full independent security audit is claimed. Do not run
+as root merely to read network content. Setuid/setgid execution is refused.
+Conventional core dumps are disabled; owned form values, file snapshots
+and encoded submission buffers are wiped before release when possible.
+This does not erase all copies in the process, swap or terminal scrollback.
+See doc/SECURITY-AUDIT.txt for the security boundary and remaining risks.
+
+TESTING
+-------
+    make check-all
+
+The shorter make check runs the shell, form and native-wire tests.
+For paired verification, run hsmld make check-pair with HSML_BROWSER
+set to the absolute path of this built browser.
+
+The layout suite checks grid geometry, link order, color escape sequences,
+UTF-8 columns and fallback behavior. On systems without C.UTF-8, set
+HSML_TEST_LOCALE to an installed UTF-8 locale for the parity, layout and
+accessibility tests, e.g. HSML_TEST_LOCALE=en_US.UTF-8 make check-all.
+The integration test launches temporary loopback HTTP/TLS servers and
+uses a pseudo-terminal. No external website is required. The TLS test
+checks rejection of a self-signed untrusted certificate. It does not
+prove successful public HTTPS delivery or every TLS backend.
+
+Optional sanitizer build (Clang):
+
+    make clean
+    make CC=clang \
+      CFLAGS='-O1 -g -std=c99 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer' \
+      LDFLAGS='-fsanitize=address,undefined'
+    make check
+    python3 tests/layout.py ./hsml-browser
+    python3 tests/integration.py ./hsml-browser
+    python3 tests/controls.py ./hsml-browser
+    clang -O1 -g -std=c99 -Wall -Wextra -Wpedantic -Werror \
+      -fsanitize=address,undefined -fno-omit-frame-pointer \
+      tests/fuzz.c src/parse.c src/render.c src/forms.c -o /tmp/hsml-fuzz
+    /tmp/hsml-fuzz
+
+See doc/TEST-RESULTS.txt for checks actually run on this release.
+
+SOURCE ORGANIZATION
+-------------------
+    src/hsml.h     shared structures and bounds
+    src/parse.c    bounded markup parser, entities, UTF-8 decoding
+    src/render.c   document layout, legacy presentation, ANSI output
+    src/fetch.c    local files, libcurl retrieval, native wire, URL policy
+    src/forms.c    bounded historical form model and encoding
+    src/main.c     command dispatcher, fullscreen/menu/pager and history
+    src/control.h  terminal and configuration interfaces
+    src/terminal.c termios, key decoding, signal notification/cleanup
+    src/prefs.c    private inert settings, bindings and definitions
+    examples/      three hand-written compatible HSML example pages
+    tests/         shell, layout, loopback/PTY and parser stress tests
+    doc/           founding reference and implementation records
+
+The original project materials are licensed under IALA Version 3.
+See LICENSE and LICENSE-STATUS.txt.
+
+Native protocol tests:
+
+    python3 tests/hsml.py ./hsml-browser
+
+MIGRATING FROM HWML/HWTP
+-----------------------
+The executable is now hsml-browser. Native URLs use hsml://, with
+HSML/1.0 wire framing; old hwtp:// servers are not supported. Rename
+.hwml documents and their links to .hsml, or keep using .html. Local
+files are still readable regardless of extension (except .txt, which
+is literal text). Existing settings are not migrated automatically.
+To retain your old settings, copy the previous private configuration
+file into the new private config directory (mode 700, file mode 600),
+after reviewing it and replacing old hwtp:// URLs and .hwml paths.
+Do not overwrite an existing new config without reviewing it.
+
+CODING DISCIPLINE
+-----------------
+See doc/CODING-DISCIPLINE.txt for the review, measurements and remaining limits.
+Optional previous-version comparison: python3 tests/compare.py OLD_BROWSER ./hsml-browser
+
+HISTORICAL FORMS (0.1.11)
+------------------------
+Tab/Shift-Tab navigate live controls and links; Enter activates them.
+Use forms to list forms, form NUMBER for the optional numbered editor.
+Space toggles checkboxes/radio controls. Positive tabindex controls
+precede default focus; ASCII Alt+accesskey supports labels and controls.
+Review the fields and confirm with y. See examples/forms.hsml and
+examples/upload.hsml. Select files explicitly using a local path.
+Form transmissions require HSMLS, HTTPS or literal loopback HTTP/HSML.
+Encrypted source pages cannot submit to plaintext. Forms
+from non-loopback plaintext network pages are disabled, even if their
+action is HTTPS. A public network document cannot submit to literal
+loopback. Local file and numeric loopback development forms remain usable.
+The review displays the source and destination with ASCII URL escaping.
+Native POST is experimental. hsmld 0.1.8 receives POST /submit only with its
+private spool explicitly enabled using -s. GET queries reach it but
+have no dynamic processing. Use the server example forms.hsml for a
+complete local test. Disallowed or overlong native targets are refused
+before confirmation. Reload and history never replay POST or substitute
+a GET for the confirmation. POST responses are not cached in history.
+File selection and restricted multipart POST are implemented; selected
+files are snapshots, with 1 MiB limits. Image submit coordinates, frame
+targets, complete charset and label behavior remain outstanding.
+No new tags were introduced. See the profile for exact status and limits.
+Run make check-forms for pure C model and PTY/wire integration tests.
+
+CURRENT RESTORATION AUDIT
+See doc/HSML-PARITY-AUDIT-0.2.txt for verified coverage and open gates.
+
+SOURCE COMMENT REVISION -r1
+---------------------------
+The preceding comment-only revision added explanations in every production
+C file and header. Its historical test results are in doc/SOURCE-COMMENT-AUDIT.txt.
+This release changes behavior; see TLS-SETUP.txt and doc/TEST-RESULTS.txt.
+The older doc/SECURITY-AUDIT.txt is a historical review.
+
+CURRENT TLS VERIFICATION
+------------------------
+See TLS-SETUP.txt, AUDIT-TOUR.txt section 12, doc/TEST-RESULTS.txt and
+doc/TLS-SECURITY-REVIEW.txt. Older audit reports describe their original
+releases, not current transport availability.

@@ -1,0 +1,120 @@
+--- a/src/hsml.h
++++ b/src/hsml.h
+@@ -98,6 +98,7 @@
+ typedef struct {
+     char *url; size_t line; int visited_fg, visited; size_t form,field;
+     int tab,access,disclosure; const Node *node;
++    const char *role_label; /* Optional static text for the action list. */
+ } Link;
+ struct Forms;
+ typedef struct { char *name; size_t line; } Anchor;
+--- a/src/main.c
++++ b/src/main.c
+@@ -213,7 +213,7 @@
+ static const char *action_label(const View *v,const Link *l) {
+     if(l->form&&l->form<=v->forms.n&&l->field&&l->field<=v->forms.v[l->form-1].nf)
+         return v->forms.v[l->form-1].fields[l->field-1].label;
+-    return NULL;
++    return l->role_label;
+ }
+ static void links(const View *v) {
+     size_t i;
+--- a/src/render.c
++++ b/src/render.c
+@@ -240,7 +240,7 @@
+         p->caplinks=p->caplinks?p->caplinks*2:32;
+         p->links=xrealloc(p->links,p->caplinks*sizeof *p->links);
+     }
+-    p->links[p->nlinks++]=(Link){dupstr(url),p->n-1,field?-1:r->vlinkfg,0,form,field,node_tab(node),node_access(node),0,node};
++    p->links[p->nlinks++]=(Link){dupstr(url),p->n-1,field?-1:r->vlinkfg,0,form,field,node_tab(node),node_access(node),0,node,NULL};
+     return p->link_offset+p->nlinks;
+ }
+ static void linkmark(Render *r,size_t id,Style s) {
+@@ -1511,10 +1511,12 @@
+     }
+     boundary(r,0);
+     frame=linkadd(r,src,n,0,0);
++    if(frame) r->p->links[r->p->nlinks-1].role_label="Frame document";
+     text(r,"[",st); text(r,caption&&*caption?caption:"frame",st); text(r,"]",st);
+     linkmark(r,frame,st);
+     details=linkadd(r,description,n,0,0);
+     if(details) {
++        r->p->links[r->p->nlinks-1].role_label="Frame description";
+         /* Keep an authored access key on one action per frame. */
+         if(frame) r->p->links[r->p->nlinks-1].access=0;
+         text(r," Frame description",st); linkmark(r,details,st);
+--- a/tests/integration.py
++++ b/tests/integration.py
+@@ -181,14 +181,19 @@
+     finally: term.close()
+     print('ok - explicit metadata LINK navigation, BASE target/URL policy and no automatic retrieval')
+     before=len(Handler.requests)
+-    output=dump(base+'/frames','--width','120')
++    output=dump(base+'/frames','--width','120','--links')
+     for label in (b'[Reading room][1] Frame description[2]', b'[Archive] Frame description[3]',
+                   b'[frame][4]', b'Fallback text', b'Continue[5]'):
+         assert label in output, (label,output)
++    expected=[b'[1] dest - Frame document', b'[2] description - Frame description',
++              b'[3] other - Frame description', b'[4] bare - Frame document', b'[5] fallback']
++    assert output.splitlines()[-5:]==expected,output
+     assert Handler.requests[before:]==['/frames']
+     term=Terminal(base+'/frames')
+     try:
+         assert b'Frame index' in term.read()
++        listing=term.send('links')
++        assert all(line in listing for line in expected),listing
+         for number,path,body in [('2','/sub/description',b'About this frame'),
+                                  ('1','/sub/dest',b'BASE resolved')]:
+             before=len(Handler.requests)
+--- a/doc/hsml-browser.1
++++ b/doc/hsml-browser.1
+@@ -196,4 +196,5 @@
+ Use an explicit open with the resolved URL to override a link target.
+ Frames appear in source order. TITLE supplies the caption, with NAME as
+ a fallback. SRC and LONGDESC can each be opened by number. Back returns
+-to the frameset. Independent frame panes are not implemented.
++to the frameset. The links list labels frame documents and frame descriptions.
++Independent frame panes are not implemented.
+--- a/SOURCE-MAP.txt
++++ b/SOURCE-MAP.txt
+@@ -87,7 +87,7 @@
+   616  emit_multipart            Length-delimited parts, no full local path
+   665  form_multipart            Bounded binary payload and masked review
+ 
+-src/render.c (1964 lines)
++src/render.c (1966 lines)
+ Document presentation; no raw document escape sequences.
+ ------------------------------------------------------------------------
+   143  rawglyph                  Bound glyph output and shared work
+@@ -104,16 +104,16 @@
+  1304  metadata                  Process one metadata element without sibling traversal
+  1474  render_details            Local disclosure; no URL or network action
+  1504  render_frame              Frame caption and explicit source/description actions
+- 1530  render_node               Markup-to-style and layout dispatch
+- 1811  layout_forms              Initialize bounded layout
+- 1845  page_free                 Release owned lines and captions
+- 1910  sgr                       Emit fixed terminal style sequences
+- 1927  print_line_selected       Render styled glyphs to terminal
++ 1532  render_node               Markup-to-style and layout dispatch
++ 1813  layout_forms              Initialize bounded layout
++ 1847  page_free                 Release owned lines and captions
++ 1912  sgr                       Emit fixed terminal style sequences
++ 1929  print_line_selected       Render styled glyphs to terminal
+  1265  font_size                 Bound historical numeric sizes; relative to BASEFONT
+  1290  sized_style               Encode size hint without changing explicit emphasis
+  1296  basefont                  Update default size and color
+  1440  listprefix                Emit bounded marker; return ASCII width
+- 1864  terminal_flags            Map style hints to existing fixed SGR intensity
++ 1866  terminal_flags            Map style hints to existing fixed SGR intensity
+   599  relative_width            Bound historical column weight
+   627  weighted_columns          Allocate remaining width within viewport
+   481  table_clear_cells         Reset provisional occupancy before any scratch pages
+@@ -148,7 +148,7 @@
+   206  prefs_save                Lock, exclusive temp and atomic rename
+   286  prefs_change              Save or roll back local setting changes
+ 
+-src/hsml.h (140 lines)
++src/hsml.h (141 lines)
+ Shared types and implementation resource limits.
+ ------------------------------------------------------------------------
+    22  SOURCE_LIMIT              Document input cap

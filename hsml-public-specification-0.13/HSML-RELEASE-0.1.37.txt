@@ -1,0 +1,24 @@
+HSML browser 0.1.37 / public specification 0.12 / form profile 0.10
+Early alpha. December 1, 2026. Paired with hsmld source 0.1.19-r7.
+
+INPUT TYPE=image is available as a numbered text submit control. Its
+alternative text provides the button caption. Keyboard activation adds
+two ordered origin coordinates at the selected control's position,
+using name.x and name.y, or x and y when unnamed. Neither the image
+source nor the input's VALUE is submitted as the button value. All
+transfers use the existing review and confirmation. No image retrieval
+or graphical point selection is involved.
+
+Linux verification: regular GCC C99 warnings-as-errors and ASan/UBSan
+browser check-all passed. Both builds passed the final expanded PTY
+form suite. It checks cancellation, named coordinates on native GET,
+an ordinary submit button in the same form, and unnamed coordinate
+parts after a file in an HTTP multipart POST. Unit tests check disabled
+and unselected controls, order, duplicate names and multipart review.
+The old implementation fails the new caption regression. Dump output
+confirmed ALT display and disabled controls without action numbers.
+GCC -fanalyzer completed on forms.c, main.c and render.c without
+diagnostics. All 155 listed source-map locations were verified.
+Server check-pair passed 277 assertions and 200 malformed request trials.
+Server check-tls passed 44 assertions. Native OpenBSD execution and
+leak detection remain unverified for this increment.

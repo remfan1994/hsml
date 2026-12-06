@@ -1,0 +1,48 @@
+HSML FORM ATTRIBUTE CONFORMANCE RELEASE - 2026-12-01
+Browser 0.1.34 / hsmld source 0.1.19-r7 (runtime 0.1.19)
+EARLY ALPHA - UNDER DEVELOPMENT
+
+CHANGES
+SIZE, ROWS, COLS, MAXLENGTH and TABINDEX now consistently accept
+surrounding ASCII markup whitespace. The shared attribute_integer()
+helper requires complete decimal tokens, explicit ASCII digits and
+checked long conversion. Empty, sign-only, interior whitespace, suffix
+junk and overflow use the established defaults. Signed dimension and
+focus policies are unchanged; MAXLENGTH continues to require unsigned
+values and accepts zero. Existing width, row, scalar and byte limits
+remain. The edit limit does not truncate authored defaults. Quoted
+negative TABINDEX continues to exclude an action from sequential focus;
+it does not make the action inaccessible by other explicit methods.
+No change to wire syntax, form submission consent, dependencies,
+server runtime, license or warning. Server production C source is
+byte-identical to the preceding release.
+
+DOCUMENTATION
+Markup reference 0.11, historical form profile 0.9, public specification
+set/profile 0.9, historical inventory 0.19 and conformance checklist
+0.13. Transfer reference stays 0.9. Corrected outdated transfer and
+form-profile references. Updated parser/form/header comments, verified
+30 existing parser/form source-map entries and added two new entries.
+Current audit tour, English completion queue and test records are shared
+across the source packages. Earlier revision records remain historical.
+
+VERIFICATION (Linux; doc/review-0.1.34-0.1.19-r7)
+- All eight preceding manifest entries verified before extraction.
+- Previous form model fails new quoted numeric attributes regression.
+  Revised direct tests pass, including malformed/overflow fallback,
+  zero maxlength, rejected edit preserving old value and focus bounds.
+- GCC C99 warning-as-error builds of both programs and complete regular
+  browser check-all passed, including the quoted TABINDEX PTY fixture.
+- Paired server: 278 assertions and 200 malformed-request trials.
+  Native TLS: 44 assertions. Both storage-failure tests passed.
+- Focused Clang ASan/UBSan form-unit suite passed.
+- Clang static analysis of changed forms.c and parse.c completed with
+  no diagnostics. No full sanitizer or full-source analyzer pass here.
+- No independent security review, external historical browser test or
+  native OpenBSD verification in this increment.
+
+LIMITS
+This increment does not complete historical frame contexts, SGML grammar,
+percentage cell spacing, exact terminal layout, the full source-comment
+audit, platform verification or independent security review. The
+English baseline remains unfrozen. Translation remains deferred.

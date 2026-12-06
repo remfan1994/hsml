@@ -1,0 +1,570 @@
+HSML HISTORICAL ELEMENT AUDIT - INCREMENT 0.23
+Browser 0.1.38 / server source 0.1.19-r7 (runtime 0.1.19)
+EARLY ALPHA - UNDER DEVELOPMENT
+
+PURPOSE AND BOUNDARY
+The full HTML 4.01 element index (91 names) is cross-checked below. This
+is an inventory and source-review crosswalk, NOT a 91-element conformance
+pass or a claim of complete historical parity. HTML 2.0/3.2 features
+removed by HTML 4 are tracked separately below. No new tags admitted.
+Existing international text handling remains unchanged; new internationalization
+work is deferred by project direction. Images remain deferred.
+
+Historical references (not redistributed specification text):
+https://www.w3.org/TR/html401/intro/sgmltut.html
+https://www.w3.org/TR/html4/appendix/notes.html#h-B.3.1
+https://www.w3.org/TR/html401/index/elements.html
+https://www.w3.org/TR/html401/struct/links.html
+https://www.w3.org/TR/html401/struct/tables.html#h-11.2.3
+https://www.w3.org/TR/html401/struct/tables.html#h-11.2.6.1
+https://www.w3.org/TR/html401/struct/tables.html#h-11.3.2.1
+https://www.rfc-editor.org/rfc/rfc1866.html
+https://www.w3.org/TR/2018/SPSD-html32-20180315/
+
+I = implemented at stated scope; P = partial/terminal approximation;
+D = deferred; X = deliberately excluded by the HTML-only restrictions.
+Ref = present in an element-table row in HSML reference 0.6; '-' means
+not present as a row. '-' does not mean parser support or admission.
+All function names refer to browser production source. SOURCE-MAP.txt
+and the root AUDIT-TOUR.txt explain the related execution paths.
+
+ELEMENT       REF  STATUS  SOURCE ENTRY / CURRENT BEHAVIOR
+--------------------------------------------------------------------------
+a             yes  P       render_node / linkadd
+                           Numbered links and fragments; resolver and context policy restrict destinations.
+                           Current-context targets supported; separate contexts pending.
+abbr          yes  P       render_node
+                           Underline; title/expansion interaction pending.
+acronym       yes  P       render_node
+                           Underline; title/expansion interaction pending.
+address       yes  I       render_node
+                           Italic block.
+applet        yes  X       parse / render_node
+                           No active embedding, CSS, scripting or plugin parameters.
+area          yes  P       render_node
+                           Alt/resource links; graphics and geometry deferred.
+b             yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+base          yes  P       document_base_attr / document_target
+                           First href and inherited link/form target in leading HEAD; named panes pending.
+basefont      yes  P       basefont / metadata
+                           Default foreground and 1..7 size; face/actual glyph sizing pending.
+bdo           yes  D       render_node / rune
+                           Readable text fallback; directionality phase deferred.
+big           yes  P       render_node
+                           Bold/dim approximation; fixed terminal cell size.
+blockquote    yes  I       render_node
+                           Indented block.
+body          yes  I       render_node
+                           Body text/background and link colors; image background deferred.
+br            yes  I       render_node
+                           Forced line break; no float geometry.
+button        yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+caption       yes  P       render_caption
+                           Top/bottom; left/right positions not restored.
+center        yes  I       render_node
+                           Centered lines.
+cite          yes  I       render_node
+                           Italic distinction.
+code          yes  P       render_node
+                           Readable fixed-width text; no distinct font face.
+col           yes  P       table_tracks / table_cells
+                           Width, span, group ID, color, character alignment and offsets.
+colgroup      yes  P       table_tracks / table_cells
+                           Width, span, group ID, color, character alignment and offsets.
+dd            yes  I       render_node / optional_close
+                           Description-list structure; compact approximation.
+del           yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+dfn           yes  I       render_node
+                           Italic distinction.
+dir           yes  P       render_node / listprefix
+                           Nested lists; numbering/types, hanging indent; exact compact layout pending.
+div           yes  I       parse / render_node
+                           Document/paragraph/grouping; bounded recovery.
+dl            yes  I       render_node / optional_close
+                           Description-list structure; compact approximation.
+dt            yes  I       render_node / optional_close
+                           Description-list structure; compact approximation.
+em            yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+fieldset      yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+font          yes  P       render_node
+                           Foreground and absolute/relative size; terminal intensity approximation; face pending.
+form          yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+frame         yes  P       render_node
+                           Explicit frame links and fallback; no pane/target navigation.
+frameset      yes  P       render_node
+                           Explicit frame links and fallback; no pane/target navigation.
+h1            yes  P       render_node
+                           Bold heading blocks; same terminal cell size.
+h2            yes  P       render_node
+                           Bold heading blocks; same terminal cell size.
+h3            yes  P       render_node
+                           Bold heading blocks; same terminal cell size.
+h4            yes  P       render_node
+                           Bold heading blocks; same terminal cell size.
+h5            yes  P       render_node
+                           Bold heading blocks; same terminal cell size.
+h6            yes  P       render_node
+                           Bold heading blocks; same terminal cell size.
+head          yes  I       metadata / parse / document_base_attr
+                           Leading metadata and omitted HEAD boundary; direct body text recovered.
+hr            yes  P       render_node / extent
+                           Width, alignment, color and logical thickness approximation.
+html          yes  I       parse / render_node
+                           Document/paragraph/grouping; bounded recovery.
+i             yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+iframe        -    X       parse / render_node
+                           No active embedding, CSS, scripting or plugin parameters.
+img           yes  P       render_node
+                           Alt/resource links; graphics and geometry deferred.
+input         yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+ins           yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+isindex       yes  I       walk_forms / form_encode
+                           Unnamed historical query; explicit consent.
+kbd           yes  P       render_node
+                           Readable fixed-width text; no distinct font face.
+label         yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+legend        yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+li            yes  P       render_node / listprefix
+                           Nested lists; numbering/types, hanging indent; exact compact layout pending.
+link          yes  P       metadata_links / metadata_link / navigation_relation / metadata_hint
+                           Leading HEAD rel/rev navigation; explicit action only.
+                           Limited relation subset; distinct REL/REV labels and bounded advisory hints displayed.
+map           yes  P       render_node
+                           Alt/resource links; graphics and geometry deferred.
+menu          yes  P       render_node / listprefix
+                           Nested lists; numbering/types, hanging indent; exact compact layout pending.
+meta          yes  P       parse / render_node
+                           Suppressed metadata; no legacy encoding conversion or automatic refresh.
+noframes      yes  P       render_node
+                           Explicit frame links and fallback; no pane/target navigation.
+noscript      yes  I       render_node
+                           Readable nonscripting fallback.
+object        -    X       parse / render_node
+                           No active embedding, CSS, scripting or plugin parameters.
+ol            yes  P       render_node / listprefix
+                           Nested lists; numbering/types, hanging indent; exact compact layout pending.
+optgroup      yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+option        yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+p             yes  I       parse / render_node
+                           Document/paragraph/grouping; bounded recovery.
+param         -    X       parse / render_node
+                           No active embedding, CSS, scripting or plugin parameters.
+pre           yes  P       parse / after_break / before_break / text
+                           Historical outer literal record breaks removed; interior and entity breaks preserved.
+                           Terminal wrapping and general SGML rules remain approximate.
+q             yes  I       render_node
+                           Visible quotation delimiters.
+s             yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+samp          yes  P       render_node
+                           Readable fixed-width text; no distinct font face.
+script        -    X       parse / render_node
+                           No active embedding, CSS, scripting or plugin parameters.
+select        yes  P       forms_parse / render_control
+                           Interactive bounded controls; remaining form-profile gaps.
+small         yes  P       render_node
+                           Bold/dim approximation; fixed terminal cell size.
+span          yes  I       parse / render_node
+                           Document/paragraph/grouping; bounded recovery.
+strike        yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+strong        yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+style         -    X       parse / render_node
+                           No active embedding, CSS, scripting or plugin parameters.
+sub           yes  P       render_node
+                           Plain terminal notation, not shifted glyphs.
+sup           yes  P       render_node
+                           Plain terminal notation, not shifted glyphs.
+table         yes  P       table_grid / table_row_order
+                           Grouped grid, ordered rows, spans, anchors; geometry approximate.
+tbody         yes  P       table_grid / table_row_order
+                           Grouped grid, ordered rows, spans, anchors; geometry approximate.
+td            yes  P       table_grid / table_row_order
+                           Grouped grid, ordered rows, spans, anchors; geometry approximate.
+textarea      yes  P       parse / node_text / add_field / render_control
+                           Historical source-edge breaks removed before decoding; initial/reset/encoded value tested.
+                           Remaining form-profile gaps and line-based editing.
+tfoot         yes  P       table_grid / table_row_order
+                           Grouped grid, ordered rows, spans, anchors; geometry approximate.
+th            yes  P       table_grid / table_row_order
+                           Grouped grid, ordered rows, spans, anchors; geometry approximate.
+thead         yes  P       table_grid / table_row_order
+                           Grouped grid, ordered rows, spans, anchors; geometry approximate.
+title         yes  I       metadata / parse
+                           Process one metadata node; no duplicate following ISINDEX action.
+tr            yes  P       table_grid / table_row_order
+                           Grouped grid, ordered rows, spans, anchors; geometry approximate.
+tt            yes  P       render_node
+                           Readable fixed-width text; no distinct font face.
+u             yes  I       render_node
+                           Direct terminal emphasis, underline or strike.
+ul            yes  P       render_node / listprefix
+                           Nested lists; numbering/types, hanging indent; exact compact layout pending.
+var           yes  I       render_node
+                           Italic distinction.
+
+INVENTORY FINDINGS
+LINK is now present in the element register as historical document
+relationship metadata, not an invitation to load stylesheets. PARAM is
+absent from the register and belongs to active embedding;
+its suppression is intentional. SCRIPT and STYLE are explicitly excluded
+in prose rather than element rows. IFRAME and OBJECT are excluded from
+initial document rendering; see the restrictions and parser behavior.
+None of these findings silently introduces new accepted HSML syntax.
+
+Earlier or additional legacy elements already recorded in reference 0.3:
+  nextid      I  Metadata only; parse / render_node.
+  listing     P  Literal text, preserved entities; parse / text.
+  xmp         P  Literal text, preserved entities; parse / text.
+  plaintext   P  Literal remainder; parse / text.
+  spacer      P  Bounded character-cell spacing; render_node.
+  nobr        P  Bounded short plain runs; render_node.
+  blink       P  Reader-controlled terminal approximation; render_node.
+  marquee     P  Static readable fallback; render_node.
+  bgsound     X  Automatic playback excluded.
+  keygen      X  Client key generation excluded.
+Later nonscripting CORE entries details/summary, mark, figure/figcaption,
+ruby/rt/rp, wbr, audio/video/source/track and bdi remain separately
+tracked in doc/IMPLEMENTATION.txt; these are not all HTML 4 elements.
+This is not a complete pre-HTML4 vendor-extension survey.
+
+AUDIT WALK FOR TABLES
+1. parse.c optional_close(): historical omitted TH/TD/TR/group ends.
+   Inspect tests/historical-tables.c for valid omitted-end-tag source.
+2. render.c table_tracks(): fixed maximum track counts and group identity.
+   table_row_order() copies bounded tracks in three stable passes;
+   it does not mutate the tree. Review count <= TABLE_ROWS.
+3. span_count(): bounded decimal accumulation, invalid => one; zero
+   preserved. column_span(): zero extends only within a declared
+   COLGROUP, otherwise the explicit one-cell fallback. table_cells():
+   choose an unoccupied span before storing cell IDs in grid slots.
+4. table_grid(): width allocation and shared work limits; column
+   horizontal alignment wins over row, row vertical alignment wins
+   over column, explicit cell attributes win. Legacy TABLE align
+   positions the entire grid. This terminal profile does not implement
+   full character alignment or graphical floating tables.
+5. node_anchor_at(): register structural ID positions after the final
+   grid is committed. Row groups target their first displayed row;
+   columns target the first row. Form and source identities stay intact.
+6. make check-historical-tables: inspect the committed Page and assert
+   visual order, anchor lines, link numbering, zero spans, inheritance
+   and invalid span behavior; no external service is required.
+   Full make check-all also includes this target. Existing layout and
+   disclosure tests cover the fallback and interactions with live controls.
+
+AUDIT WALK FOR HISTORICAL PARSING AND FORMS (0.1.18)
+- parse.c closing_at(), after_break(), before_break(): remove one source
+  CR, LF or CRLF at a PRE/TEXTAREA opening or matching closing boundary.
+  Decode references afterwards, retaining authored numeric newlines.
+  No trailing deletion at EOF; plain files, XMP and LISTING unchanged.
+- optional_end() distinguishes HTML 4 optional endings from required ones
+  at EOF and when a matching ancestor closes. This is not a full DTD
+  validator. Explicit HEAD ends at non-whitespace source text or the
+  existing non-head start-tag boundary. No implied nodes are allocated.
+- forms.c document_base_attr() inspects leading metadata of the document/HTML
+  wrapper or explicit HEAD, stops at the body, and returns the first
+  href. It never looks into OBJECT or ordinary content. The returned
+  allocation belongs to Forms and existing URL policy still applies.
+- node_text() keeps the decoded TEXTAREA value; add_field() owns copies
+  for initial and live state. form_reset() restores the initial value;
+  collect_fields()/encstr() preserve existing eligibility and CRLF rules.
+- render.c metadata() processes one node; render_node() iterates HEAD
+  children. A lone TITLE cannot render a following ISINDEX twice.
+- tests/historical-parser.c: direct assertions for each rule above.
+  tests/integration.py exercises omitted-HEAD BASE link resolution; the
+  inline native POST case of tests/forms.py exercises BASE form actions.
+  Run make check-historical-parser or make check-all.
+
+OPEN PARITY WORK (before internationalization)
+- Build a complete element-and-attribute behavior matrix, with a named
+  regression for each promised behavior; distinguish actual behavior
+  from a parsed but ignored attribute. The element inventory above is
+  a first coverage step, not a replacement for those tests.
+- Historical parsing/SGML whitespace, omitted tags, strict diagnostics;
+  complete remaining metadata relationship semantics, explicit frame destinations and safe frame
+  rendering. No automatic script, embedded object or CSS execution.
+- Complete legacy layout combinations: exact proportional and minimum sizing, ambiguous
+  implicit spans, complete character alignment, percentage padding, compact
+  lists, font-size/face fallback and caption side placement. Keep exact
+  terminal limits explicit; linear fallback still uses source order.
+- Historical form details (including image-button and frame-target
+  semantics), safe fallbacks and documented intentional restrictions.
+- Compare with named versions of external browsers; distinguish ordinary
+  HTML behavior from permitted HSML restoration and terminal limitations.
+- Preserve the source tour, exact source maps and reproducible tests.
+  Human auditability is a release gate, not a claim of security proof.
+- Internationalization follows historical restoration and auditability.
+  Do not remove existing UTF-8 or accessible-mode behavior while waiting.
+
+0.5 INCREMENT - FONT AND LIST PRESENTATION (browser 0.1.19)
+----------------------------------------------------------
+HTML 4.01 section 15.2.2: default base size 3, absolute 1..7, signed
+relative FONT uses BASEFONT rather than enclosing FONT. Heading exemption
+retained. FONT and BASEFONT are P (partial terminal representation);
+1/2 dim, 3 normal, 4..7 bold. Explicit BOLD/DIM takes precedence. Face
+selection and geometry remain deferred. Size context is inherited by
+caption/cell scratch renderers; a change in scratch cannot escape.
+HTML 4.01 section 10.3.1: default UL marker depends on nesting. Use
+ASCII *, o, #, cycling with depth, unless TYPE explicitly chooses a
+marker. Wrapped LI text uses hanging indentation bounded by half the
+viewport. Compact lists and historical multicolumn DIR presentation
+are not complete. No new attributes admitted.
+
+Direct regression target: make check-historical-style. It inspects
+glyph flags, actual ANSI/plain output, nesting and narrow-width bounds.
+Reference: https://www.w3.org/TR/html401/present/graphics.html#h-15.2.2
+Reference: https://www.w3.org/TR/html401/struct/lists.html#h-10.3.1
+
+0.6 INCREMENT - RELATIVE WIDTHS AND COMPACT LISTS (browser 0.1.20)
+-----------------------------------------------------------------
+HTML 4.01 COL and COLGROUP relative lengths: positive N* distributes
+remaining width proportionally within existing limits. 0* estimates
+minimum visible text width. Complex-cell intrinsic sizes, character
+alignment and percentage padding remain partial or deferred. COMPACT
+and MENU reduce extra paragraph spacing, and an initial LI paragraph
+starts beside its marker. This is a terminal approximation; exact
+compact and multi-column DIR rendering are not complete.
+The original Enter-terminated pager can be selected at runtime.
+This is a reader interface, not a language extension.
+Regression targets: make check-historical-tables, check-historical-style,
+check-cmd-mode. Historical parity is still incomplete.
+Reference: https://www.w3.org/TR/html401/struct/tables.html
+Reference: https://www.w3.org/TR/html401/struct/lists.html
+
+0.7 INCREMENT - CHARACTER ALIGNMENT AND IMPLICIT COLUMN GROUPS (0.1.21)
+------------------------------------------------------------------------
+Historical reference: https://www.w3.org/TR/html401/struct/tables.html
+Section 11.2.4 describes one implicit group when COLGROUP is absent;
+section 11.2.6.1 defines zero colspan. A trailing zero span uses the
+column count from a provisional placement. Plain COL does not delimit
+a group. The second pass cannot grow the provisional count; malformed
+or conflicting placement returns to the original bounded fallback.
+Section 11.3.2 defines align=char, char and charoff. They are now listed
+in reference 0.4 as historical attributes, not invented HSML syntax.
+The browser computes an axis from already-rendered lines. Explicit
+offsets accept pixel and percentage lengths; absent offsets share a
+column pivot. Lines without a matching glyph end at the pivot if they
+fit. The current profile uses a period default, LTR offsets, and a
+clamped leading shift. No loss of text is justified by alignment.
+Intrinsic width growth for axes, locale defaults, RTL, and separately
+specified descendant axes remain incomplete.
+
+BEHAVIOR CROSSWALK (limited to this increment; not a full attribute audit)
+Attribute/value     Status  Source / reproducible assertion
+colspan=0           P       table_place, table_cells: implicit trailing,
+                            explicit groups, malformed/conflict fallback
+align=char          P       alignment, cell_axis, table_cell_line:
+                            shared pivot, row/col/cell precedence, inner left
+char                P       axis_attr, axis_prefix: period and custom scalar,
+                            first occurrence, malformed fallback
+charoff             P       cell_axis: percent, pixels, malformed and clamp
+                            (not RTL, independently selected inner axes)
+All four have direct assertions in tests/historical-tables.c and generated
+stress coverage in tests/fuzz.c. The server's paired test serves the same
+example source unchanged and verifies actual rendered columns.
+The 91-element name inventory is complete; behavioral and broader
+attribute conformance remain incomplete.
+
+0.8 INCREMENT - FORM TARGET PRECEDENCE AND SECURITY VERIFICATION
+----------------------------------------------------------------
+HTML 4.01 section 16.3.2: an explicit form target overrides BASE target;
+otherwise the default target is inherited. The single-context native
+browser rejects a nonempty effective target other than _self before
+review or network I/O. Empty targets keep the existing current-document
+fallback; no named frame context is created. In malformed documents
+with multiple BASE elements, use the first leading occurrence of each
+attribute independently. Reject inherited targets over 8192 bytes.
+BASE and FORM remain partial in the element register. No change to the
+91-name counts or claim of complete attribute conformance.
+The new direct parser and form-model checks cover inherited/overridden
+contexts, omitted HEAD, late BASE, target size, default on values,
+form-local radio groups, option labels vs. wire values, disabled options
+and reset. A PTY receiver test confirms that unsupported inherited
+contexts send nothing and _self works after explicit review.
+See HSML-CONFORMANCE-CHECKLIST-0.1.txt for tested rules and known gaps.
+Reference: https://www.w3.org/TR/html401/present/frames.html#h-16.3.2
+
+0.9 INCREMENT - TOP-LEVEL TARGETS (browser 0.1.23)
+-------------------------------------------------
+HTML 4.01 sections 6.16 and 16.3: explicit A/AREA/FORM target wins over
+BASE target. In the parentless top-level context, empty (existing
+fallback), _self, _parent and _top use the current view. Named targets
+and _blank require a distinct context, not yet implemented; refusal
+occurs before any retrieval or submission. Explicit open with a fully
+resolved URL remains the reader's override. FRAME resource links and
+media fallbacks are not A/AREA target-bearing links. No full frame
+parity claim. Historical target names are case-insensitive here.
+Tests: check-historical-parser, tests/integration.py, tests/forms.py.
+Reference: https://www.w3.org/TR/html401/types.html#h-6.16
+Reference: https://www.w3.org/TR/html401/present/frames.html#h-16.3.2
+
+0.10 INCREMENT - SGML COMMENT AND REFERENCE BOUNDARIES
+------------------------------------------------------
+HTML 4.01 sections 3.2.4 and 5.3: allow ASCII whitespace between a
+comment's closing double hyphen and >. Unclosed comments still suppress
+the remainder and increment warnings. Do not activate commented forms.
+Decode a known named or numeric reference without a semicolon only at
+ASCII whitespace or the end of a text span. Keep delimiter whitespace.
+Do not decode ambiguous continuations or unknown names, and require the
+semicolon in all attributes (including URLs). Literal XMP, LISTING,
+PLAINTEXT and plain text are unchanged. TITLE and TEXTAREA use the text
+rule; TEXTAREA Reset and encoding see that same decoded value. This is
+limited historical recovery, not a full SGML parser or a mandate for
+authors to omit semicolons. The 91 element classifications are unchanged.
+Tests: historical-parser.c, parity.py (all 252 HTML 4 named references
+plus apos at both omitted-semicolon text boundaries). No new tags or
+internationalization.
+https://www.w3.org/TR/html401/intro/sgmltut.html#h-3.2.4
+https://www.w3.org/TR/html401/charset.html#h-5.3
+
+DECLARATION AND PRIVATE RECORD CHECKS (0.1.25 / 0.1.17)
+- historical-parser.c: quoted SYSTEM identifiers including greater-than
+  signs and markup-looking bytes remain inert; no form is constructed.
+  Unterminated quotes and unquoted internal subset brackets suppress the
+  remaining source with a warning. Quoted brackets and empty <!> work.
+  No external DTD retrieval, subset interpretation or SGML validation.
+- check.py: a linked existing spool record, mode-0644 existing record and
+  mode-0644 temporary entry each prevent publication; static retrieval
+  still works. Proper mode-0600 stale temporary data counts toward quota.
+  Quota accounting now rejects non-service-owned or multiply linked files
+  as well as previously refused nonregular entries. Owner check reviewed,
+  but no new independent wrong-owner test was run in this increment.
+- Repair only while all collectors are stopped. A crash after linkat may
+  leave a completed record and temporary hard link; reconcile carefully.
+  Not a guarantee against disclosure or simultaneous filesystem changes.
+
+0.12 INCREMENT - EXACT NAME BOUNDARIES
+-------------------------------------
+Periods are preserved in names (HTML 4.01 name-token alphabet). An
+unknown dotted name never becomes a known prefix; malformed attribute
+punctuation is consumed as a complete token, not treated as a separator
+that introduces HREF, ACTION, NAME or DISABLED. Malformed element-name
+delimiters warn and skip the tag token. Direct historical-parser.c tests
+inspect tree/form attributes. This does not introduce new tags, change
+unknown-container fallback, implement full SGML validation or complete
+historical parity. Element status counts remain unchanged.
+References: https://www.w3.org/TR/html401/types.html
+            https://www.w3.org/TR/html401/intro/sgmltut.html
+
+0.13 INCREMENT - PARAGRAPH AND COLUMN GROUP BOUNDARIES
+-----------------------------------------------------
+The direct historical-parser.c regression confirms that a P closes
+before ISINDEX and NOFRAMES. Both are sibling blocks, not children of
+the paragraph. This corrects a missing pair of names in optional_close;
+no synthetic nodes or additional stack depth. The adjacent COLGROUP
+regression in historical-tables.c verifies the already implemented
+omission rule, group identity and all three structural fragment anchors.
+The preceding release passed that test; it is coverage, not a bug fix.
+No element status changes. The remaining attribute matrix, full SGML
+behavior, independent frame contexts and terminal approximations are open.
+
+0.14 INCREMENT - LEADING LINK RELATION NAVIGATION
+------------------------------------------------
+HTML 4.01 section 12.3: explicit relationship navigation is restored as
+a bounded terminal prelude. See markup reference 0.6 for exact token
+subset, direction label, 64-action cap, target rules and exclusions.
+The historical-parser.c test checks leading/late/hidden metadata,
+forward and reverse relations, mixed stylesheet/unknown relations,
+numbering, narrow-width bounds and inherited/explicit targets. The
+HTTP integration test checks no automatic requests, forbidden local
+scheme refusal, target refusal and explicit BASE-relative navigation.
+LINK moves from D to P, not to full historical conformance.
+
+0.15 INCREMENT - ADVISORY LINK METADATA
+--------------------------------------
+TITLE, HREFLANG, TYPE and MEDIA are displayed only after a supported
+explicit LINK action. metadata_hint() reads owned decoded values,
+normalizes whitespace and caps each at 96 input scalars, not bytes.
+No changes to the relation subset, action count, URL resolution, wire
+policy or document processing. Tests: historical-parser.c and
+integration.py. LINK remains P; full relationship semantics remain open.
+
+0.16 INCREMENT - MULTIPLE LINK RELATIONSHIPS AND CHARSET
+---------------------------------------------------------
+HTML 4.01 sections 12.1.5 and 12.3.1 allow a resource encoding hint
+and multiple forward/reverse relations on one link. The reference
+browser retains every distinct token from the existing navigation
+subset, in first-occurrence order per direction. Both directions
+describe one href and one explicit action. Unsupported mixed lists
+remain inactive. CHARSET joins the existing bounded advisory hints;
+actual response validation is unchanged. Direct and HTTP tests cover
+directions, duplicate suppression, action numbering and advisory-only
+behavior. LINK remains P; arbitrary relationships, frame contexts,
+external browser tests and other conformance work remain open.
+Reference: https://www.w3.org/TR/html401/struct/links.html
+
+0.17 INCREMENT - NUMERIC LAYOUT TOKEN BOUNDARIES (0.1.32)
+-------------------------------------------------------
+render.c decimal_value() validates a whole signed decimal token and
+optionally one attached percent suffix, with surrounding whitespace.
+number() uses the original field clamps/defaults. extent() and
+vertical_extent() reject excessive/negative lengths before arithmetic.
+Direct historical-style.c tests exercise valid list START/VALUE,
+invalid suffixes, digitless values, extreme clamps and HR WIDTH/SIZE.
+Direct historical-tables.c tests exercise width and height whitespace,
+malformed BORDER and COL width, padding/spacing, and the existing
+percentage-spacing approximation. No element changes classification;
+this is an attribute-level behavior correction. Full percentage
+spacing, frame geometry, historical grammar and external comparisons
+remain open. See markup reference 0.9 and checklist 0.11.
+
+0.18 INCREMENT - DIMENSION-RELATIVE CELL PADDING (0.1.33)
+--------------------------------------------------------
+CELLPADDING percentages now use the final span width and height, with
+bounded preference estimates, caps of four columns/two rows per side and
+content preservation. Pixel CELLPADDING is unchanged. Direct tests cover
+width and height independently, proportional tracks, spans, link/anchor
+coordinates, malformed input and extreme values across viewport widths.
+This supersedes the padding portion of the 0.17 approximation; separate
+CELLSPACING percentages, exact geometry and external comparisons remain
+open. TABLE/TD/TH remain P; no element classification changes. See markup
+reference 0.10 and checklist 0.12.
+
+0.19 INCREMENT - NUMERIC FORM ATTRIBUTES (0.1.34)
+------------------------------------------------
+NUMERIC FORM ATTRIBUTES (browser 0.1.34)
+Quoted numeric SIZE, ROWS, COLS, MAXLENGTH and TABINDEX accept surrounding
+ASCII markup whitespace (space, tab, CR, LF, form feed). Consume a full
+decimal token; reject empty, digitless, interior whitespace, suffix junk,
+non-ASCII digits and long overflow. SIZE/ROWS/COLS and TABINDEX accept an
+optional attached sign. Nonpositive dimensions fall back to their current
+defaults; positive representable hints retain the 240-column / 40-row caps.
+MAXLENGTH accepts unsigned decimal including zero, caps at the existing
+8192-byte field limit and counts Unicode scalars on edits, not terminal
+columns or bytes. Initial values are not truncated by MAXLENGTH. Invalid
+MAXLENGTH uses the default cap. TABINDEX retains the signed -32768..32767
+range, default zero for invalid/out-of-range values; negative values are
+excluded from sequential focus, not all explicit actions. The terminal
+approximation and transmission/consent policy are otherwise unchanged.
+Direct forms-unit.c and PTY forms.py regressions; element counts unchanged.
+
+Percentage CELLSPACING now uses bounded horizontal and vertical gaps,
+including frame margins. See markup reference 0.12. The named regression
+in tests/historical-tables.c checks widths 20, 40, 80 and 160, a height
+hint, the outer frame and narrow-width recovery. Earlier entries below
+version 0.1.35 describe their respective historical revisions.
+
+0.1.36 increment: Previous and ToC in leading LINK REL and REV.
+See markup reference 0.13, tests/historical-parser.c and tests/integration.py.
+The latter observes the requests before and after explicit activation.
+
+0.1.37 increment: keyboard image submit controls. See historical form
+profile 0.10, markup reference 0.14 and the regressions in forms-unit.c
+and forms.py under browser tests/.
+
+0.1.38 increment: FRAME TITLE, NAME fallback and LONGDESC. See markup
+reference 0.15 and the frame navigation fixture in tests/integration.py.

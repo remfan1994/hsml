@@ -1,0 +1,11 @@
+HSML PUBLIC SPECIFICATION SET 0.13
+EARLY ALPHA - UNDER DEVELOPMENT
+Published by ThatIAm.vip
+
+Begin with HSML-PUBLIC-IMPLEMENTATION-0.13.txt. Read the markup reference
+0.15, historical form profile 0.10, native transfer reference 0.9, and
+accessibility profile 0.1. The historical element audit 0.23 and
+conformance checklist 0.17 are supporting implementation records, not
+normative specifications. Read the release report for verified and open
+behavior. This is an English development draft, not a completed standard.
+See LICENSE and LICENSE-STATUS.txt for IALA 3 and third-party boundaries.

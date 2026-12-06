@@ -1,0 +1,22 @@
+HSML browser 0.1.38 / public specification 0.13 / markup reference 0.15
+English early alpha. December 1, 2026. Paired server 0.1.19-r7.
+
+A FRAME uses its readable TITLE as the caption, then NAME, then "frame".
+SRC and LONGDESC are independent numbered links. Relative links use the
+document BASE. Both open in the current top-level view when selected.
+A missing SRC does not hide LONGDESC. Nested framesets preserve source
+order and NOFRAMES text and links remain readable. Independent panes
+and targeted navigation into named frames remain open.
+
+Linux x86_64 verification:
+- The new regression fails with 0.1.37, which omits the frame description.
+- The regular and ASan/UBSan browser check-all suites passed. The integration
+  test checks title fallback, source and description numbering, hidden frame
+  exclusion, fallback order, explicit requests, BASE resolution and Back.
+- With hsmld 0.1.19-r7: 277 paired assertions, 200 malformed-request trials
+  and 44 native TLS assertions passed.
+- GCC -fanalyzer on src/render.c completed without diagnostics. All 156
+  browser source-map entries verified. The manual's older table spacing
+  statement was corrected to match the existing renderer.
+- Native OpenBSD testing, leak testing and historical browser comparisons
+  remain open. See doc/review-0.1.38 for Linux test logs.

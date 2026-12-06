@@ -1,5 +1,5 @@
 HSML PUBLIC IMPLEMENTATION PROFILE
-Draft 0.1 | EARLY ALPHA - UNDER DEVELOPMENT
+Draft 0.13 | EARLY ALPHA - UNDER DEVELOPMENT
 
 1. PURPOSE AND SCOPE
 
@@ -7,20 +7,18 @@ Human Scale Markup Language preserves the ability of ordinary people to
 write, publish, exchange and understand documents. The implementation
 must be understandable independently of its original developers. No new
 markup features are admitted during the historical restoration phase.
-This is a draft interoperability profile, not a ratified standard or a
-legal grant. No registration, hosted API, SDK, proprietary renderer or
-central service is necessary to build a reader or server. Legal release
-permissions remain pending: see LICENSE-STATUS.txt.
+This is a draft interoperability profile, not a ratified standard. The original text is licensed under IALA 3. No registration, hosted API, SDK, proprietary renderer or
+central service is necessary to build a reader or server. See LICENSE and LICENSE-STATUS.txt for release permissions.
 
 2. THE SPECIFICATION SET
 
 The following independently authored ASCII documents are the complete
 CURRENT draft set, not proof of complete historical conformance:
 
-  HSML-REFERENCE-0.3.txt              markup inventory and compatibility
-  HSML-FORM-COMPATIBILITY-0.5.txt     historical nonscripting form rules
-  HSML-TRANSFER-REFERENCE-0.6.txt    native application wire and TLS
-  HSML-PUBLIC-IMPLEMENTATION-0.1.txt profile, test and release policy
+  HSML-REFERENCE-0.15.txt              markup inventory and compatibility
+  HSML-FORM-COMPATIBILITY-0.10.txt     historical nonscripting form rules
+  HSML-TRANSFER-REFERENCE-0.9.txt    native application wire and TLS
+  HSML-PUBLIC-IMPLEMENTATION-0.13.txt profile, test and release policy
   HSML-ACCESSIBILITY-0.1.txt          language and access guidance
 
 Reference implementations are examples, not the authority on syntax.
@@ -51,6 +49,9 @@ D2. Use the existing historical element and attribute inventory. Retain
     cells and form labels; never require active content for reading.
     An unsupported feature must not be silently advertised as fully
     implemented. A terminal reader can use documented text equivalents.
+    Leading LINK metadata can expose explicit navigation per markup
+    reference 0.9; it must never cause automatic retrieval or execution.
+    Displayed author metadata hints are advisory, not resource policy.
 D3. Forms follow the separate historical profile, including successful
     controls, repeated names, explicit submission, cancellation and review.
     Never execute a document as a program. Never transmit just by loading.
@@ -70,6 +71,9 @@ T3. Return native status, unique Content-Type and Content-Length, exact
     body bytes for GET, no body for HEAD. Length counts octets. No chunked
     transfer, compression, protocol upgrade, cookies or script execution
     in this profile. Reject bad framing and enforce bounded resource use.
+    Follow the media parameter syntax and accepted charset labels in
+    transfer reference section 4. Do not infer that a declaration proves
+    the actual body bytes conform to that encoding.
 T4. For HSMLS, use a maintained TLS implementation with TLS 1.2 minimum,
     ordinary server certificate and hostname/IP validation, and no silent
     fallback or automatic encrypted-to-plaintext redirects. Follow the
@@ -135,15 +139,15 @@ Older HWML/HWTP transport is deliberately superseded; no silent downgrade.
 Ship source, build instructions, tests, limits, source map, audit tour,
 dependency list, change history, checksums and known defects together.
 SHA-256 detects a difference from a trusted manifest; it does not identify
-the publisher by itself. A future public release needs a publisher-approved
-license and authenticated release provenance. No claim of completed patent
+the publisher by itself. IALA 3 is the adopted project license. A future public release still
+needs authenticated release provenance. No claim of completed patent
 clearance, trademark clearance, WCAG certification, or independent security
 audit is made. External implementations and reviewers should not be required
 to trust a specific compiled binary or be registered with a central party.
 
 See REPRODUCE.txt and the actual source test suites for reproducible local
-verification. This text and the companion references may be prepared for
-public hosting after the publisher settles the release permissions.
+verification. This text and the companion references may be publicly hosted under
+IALA 3; this package has not been published online.
 
 HISTORICAL AND TECHNICAL REFERENCES
   https://www.rfc-editor.org/rfc/rfc1866
@@ -153,3 +157,55 @@ HISTORICAL AND TECHNICAL REFERENCES
   https://www.rfc-editor.org/rfc/rfc3629
   https://www.rfc-editor.org/rfc/rfc8446
   https://www.w3.org/TR/WCAG22/
+
+CURRENT TERMINAL PADDING POLICY (0.8)
+Percentage cell padding is calculated per allocated cell dimension, with
+opposing margins, floor rounding, fixed caps and content preservation as
+specified in markup reference 0.10. Percentage cell spacing remains an
+approximation. This is a reference terminal policy, not a pixel-equivalent
+or historical browser conformance claim.
+
+Percentage CELLSPACING now uses bounded horizontal and vertical gaps,
+including frame margins. See markup reference 0.12. The named regression
+in tests/historical-tables.c checks widths 20, 40, 80 and 160, a height
+hint, the outer frame and narrow-width recovery. Earlier entries below
+version 0.1.35 describe their respective historical revisions.
+
+Historical document link names (browser 0.1.36)
+
+In leading HEAD metadata, Previous is a synonym for prev, and ToC is a
+synonym for contents. Both spellings work in REL and REV and ignore
+ASCII letter case. Aliases and their canonical names share a single
+label per direction. Other tokens in the same list still need to be
+recognized navigation relations.
+
+For example, <link rel="ToC contents" rev="Previous" href="book.hsml">
+appears as "Document link: contents [1] [reverse: prev]" when it is the
+first action. Selecting 1 follows the authored href. Displaying the page
+does not fetch book.hsml. HEAD profile-defined relations remain open.
+Historical source: HTML 4.01 section 6.12, Link types.
+https://www.w3.org/TR/html401/types.html#type-links
+
+0.1.37 increment: keyboard image submit controls. See historical form
+profile 0.10, markup reference 0.14 and the regressions in forms-unit.c
+and forms.py under browser tests/.
+
+Frame navigation in the terminal (browser 0.1.38)
+
+FRAME SRC and LONGDESC are separate numbered destinations. Use TITLE
+to give the frame a readable caption. A missing or blank TITLE falls
+back to NAME, then to the word "frame". Whitespace in captions collapses.
+
+  <frame title="Reading room" name="reader" src="book.hsml"
+         longdesc="about-the-book.hsml">
+
+As the first frame this displays:
+  [Reading room][1] Frame description[2]
+
+The reader can open the description before visiting the frame itself.
+A LONGDESC is available even when SRC is absent. Relative addresses use
+the document BASE URL. Merely reading a frameset retrieves neither
+destination. Selection opens the resource in the current view. Back
+returns to the frameset. Nested frames and NOFRAMES content retain
+document order. Separate panes and navigation into a named frame
+remain outside the implemented terminal profile.

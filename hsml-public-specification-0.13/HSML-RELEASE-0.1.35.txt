@@ -1,0 +1,25 @@
+HSML browser 0.1.35 / specification set 0.10 / markup reference 0.12
+Tested with hsmld 0.1.19-r7 (runtime 0.1.19).
+English early alpha, December 1, 2026.
+
+The terminal now uses the table's width budget and pre-gap height for
+percentage CELLSPACING. The gaps appear between cells and along the
+frame. See HSML-REFERENCE-0.12.txt for the calculation, rounding and
+limits. Pixel spacing keeps its prior behavior. The renderer parses
+CELLSPACING once. Its placement and ownership map still handle spans,
+links, captions and row anchors. No protocol or server changes.
+
+Linux verification
+  GCC C99, warnings as errors. Browser check-all passed in regular and
+  ASan/UBSan builds. Leak detection disabled in the instrumented build.
+  Final focused tests passed in both builds, including natural height,
+  a merged cell, link retention, row anchor, width scaling, outer frame,
+  pixel and malformed input cases, and a three-column minimum-fit grid.
+  Server check-pair: 277 assertions plus 200 malformed-request trials.
+  Server check-tls: 44 native TLS assertions with the regular browser.
+  All 155 browser source-map entries checked. Included the previously
+  identified header line-count correction. Build/test logs in browser
+  doc/review-0.1.35. Use REPRODUCE.txt to run the suites locally.
+
+Remaining: native OpenBSD run, historical browser geometry comparisons,
+frame behavior, remaining grammar and human source-comment review.

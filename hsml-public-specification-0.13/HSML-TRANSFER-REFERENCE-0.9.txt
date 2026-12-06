@@ -1,5 +1,6 @@
 HSML/1.0 - HUMAN SCALE MARKUP LANGUAGE TRANSFER PROTOCOL
-Transport draft 0.6 | EARLY ALPHA - UNDER DEVELOPMENT
+Original HSML text licensed under IALA Version 3; see LICENSE.
+Transport draft 0.9 | EARLY ALPHA - UNDER DEVELOPMENT
 
 1. PURPOSE
 HSML (Human Scale Markup Language) defines documents. The Human Scale
@@ -39,10 +40,22 @@ Request example (the displayed lines use ordinary text line endings):
 
 An origin-form absolute path (with optional query) follows GET, HEAD,
 or POST.
-The Host field is mandatory and must occur once. Methods and version
+The Host field is mandatory and must occur once. The native implementation
+accepts a nonempty ASCII name/address using letters, digits, dot, hyphen
+or underscore, or a bracketed IPv6 address, with optional decimal port
+1..65535. This checks structure, not DNS labels or identity; no DNS lookup,
+routing or redirect generation uses Host. IPv6 zone IDs and escaped
+hostnames are outside this profile. Methods and version
 are case-sensitive. Header names are case-insensitive. Request targets
 are limited to 4096 bytes; encode non-ASCII filename bytes and spaces
-with percent encoding. A query is not part of the local filesystem path.
+with percent encoding. Every percent escape in the request target,
+including the optional query, must consist of '%' and two ASCII
+hexadecimal digits; malformed or incomplete escapes return 400. Only
+the path is decoded once for file lookup. Query escapes are not decoded
+or validated as text; an encoded slash, NUL or arbitrary octet in the
+query is not a filesystem component. Preserve the original valid query
+bytes in a directory redirect. A query is not part of the local
+filesystem path. This checks escape structure, not the entire URI grammar.
 GET and HEAD have no request body. Surplus bytes already received
 with a request, including the last POST body read, are rejected.
 The receiver does not wait for EOF or process a second request.
@@ -75,7 +88,17 @@ same native framing; an ordinary HTTP request is rejected with 505.
 Native HSML media type: text/hsml; charset=UTF-8 (project-defined).
 .hsml, .html and .htm are served as text/hsml.
 Text/plain is literal text. The browser accepts UTF-8 or US-ASCII
-charset declarations. The server may deliver other files with media
+charset declarations. The browser checks the complete media-type boundary
+and parameter syntax, rejects repeated charset parameters (even identical
+ones), and ignores well-formed unknown parameters, including quoted ones
+with semicolons. Parameter names and unquoted values use ASCII tokens.
+Only double quotes delimit a quoted string; an apostrophe is an ordinary
+token character. A backslash inside a quoted string quotes the next byte.
+Compare the decoded charset label case-insensitively to UTF-8 or US-ASCII.
+For example, charset="UTF-8" and charset="UTF-\8" are accepted;
+charset='UTF-8' is not a supported label. No charset conversion is
+performed. The same media-parameter reader is used for HTTP(S) responses;
+this does not change the native ASCII-header restriction or POST profile. The server may deliver other files with media
 types but this browser release renders only native markup and text.
 The server serves original bytes, not rewritten HTML.
 200 success; 201 collected/created; 301 directory redirect; 400 bad request; 403 forbidden;

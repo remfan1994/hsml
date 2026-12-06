@@ -1,0 +1,44 @@
+HSML ENGLISH BASELINE COMPLETION QUEUE
+2026-12-01 - browser 0.1.38 / server 0.1.19-r7
+
+Translation is deferred. Preserve universal markup and wire identifiers.
+Do not introduce speculative features to close a documentation gap.
+
+1. Historical behavior and specification
+   Start with HSML-HISTORICAL-ELEMENT-AUDIT-0.23.txt and
+   HSML-CONFORMANCE-CHECKLIST-0.17.txt. Record expected behavior for
+   each remaining element/attribute, terminal fallback or explicit
+   exclusion. Add named regressions rather than counting parsed names.
+   Resolve additional/custom LINK relations, named frame targets and frame rendering,
+   historical SGML record handling, legacy table/list geometry and
+   remaining legacy form attributes. Keep excluded active content excluded.
+   Compare named historical browser versions where practical and record
+   unverified comparisons honestly. Finalize the English reference only
+   when promised behavior and implementation agree.
+
+2. Browser and server verification
+   Preserve existing limits, two browser interfaces, access mode and
+   explicit review of forms. Retest all regular and sanitizer suites.
+   Review all production translation units with static analysis; triage
+   findings. Verify actual Linux and OpenBSD builds and TLS/form use.
+   Examine OS isolation and operational filesystem boundaries. Record
+   independent review and its limitations; do not claim production safety.
+
+3. Human auditability
+   Check every production C source and header comment against code.
+   Explain nonobvious behavior, invariants, ownership, limits, failure
+   paths, trust boundaries and platform assumptions. Keep comments
+   concise, not redundant paraphrases. Check every source-map reference.
+   Historical audit documents retain their original dates and claims;
+   identify them clearly as records rather than current instructions.
+
+4. Freeze and package
+   Reconcile current specification, manuals, configuration and examples
+   with tested behavior. Establish an immutable English baseline with
+   source archives, a manifest, reproducible tests and current audit tour.
+   Only then inventory human-facing strings, source comments and docs
+   for language packs. No translations have started.
+
+Completed this pass: frame title, name fallback and LONGDESC navigation.
+Independent named frame contexts, native OpenBSD execution and the
+remaining historical grammar and review work are still open.

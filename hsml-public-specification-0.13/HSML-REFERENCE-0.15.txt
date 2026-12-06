@@ -1,6 +1,7 @@
 HSML - HUMAN SCALE MARKUP LANGUAGE
+Original HSML text licensed under IALA Version 3; see LICENSE.
 Founding reference and browser compatibility register
-Draft 0.3 | 2026-11-27
+Draft 0.15 | 2026-12-01
 ======================================================================
 
 1. PURPOSE
@@ -23,6 +24,7 @@ as such, not represented as features of older HTML.
 CURRENT DEVELOPMENT FREEZE: No new markup tags or attributes until the
 historical restoration phase is complete. The historical inventory is being completed; no invented syntax is admitted.
 External browser evidence is retained from draft 0.1, not retested.
+Historical char/charoff entries in draft 0.4 have unknown external support.
 
 2. HOW TO READ THIS REFERENCE
 
@@ -65,6 +67,7 @@ head            Y Y Y Y  G   CORE      Document metadata
 body            Y Y Y Y  G   CORE      Visible document
 title           Y Y Y Y  G   CORE      Window/tab title
 meta            Y Y Y Y  G   CORE      Encoding and metadata
+link            ? ? ? ?  U   CORE      Explicit document relationships
 h1-h6           Y Y Y Y  G   CORE      Six heading levels
 p               Y Y Y Y  G   CORE      Paragraph
 br              Y Y Y Y  G   CORE      Line break
@@ -273,6 +276,7 @@ align         p, div, headings; left/center/
               right/justify                   L L L L   G
 align         table; left/center/right        L L L L   D
 align         tr, td, th, thead, tbody, tfoot  L L L L   G
+              (ordinary left/center/right) 
 valign        tr, td, th; top/middle/
               bottom/baseline                 L L L L   G
 bgcolor       body; background color          L L L L   G
@@ -315,6 +319,9 @@ nowrap        td, th; prevent wrapping        L L L L   G
 span          col, colgroup; column count     Y Y Y Y   G
 width         col, colgroup; column width     L L L L   G
 align         caption; caption placement      L L L L   G
+align=char    td/th, row/column tracks/groups ? ? ? ?   U
+char          same; single alignment character ? ? ? ?  U
+charoff       same; pixel or percentage offset ? ? ? ?  U
 background    table, rows, cells; image URL   ? ? ? ?   U
 
 The current HTML rendering standard describes bordercolor on table,
@@ -323,6 +330,23 @@ were not verified, so their entries are marked unknown rather than
 removed. Support for the legacy border attribute is documented on all
 four browsers. A border value may affect the outer and inner borders
 differently. HSML should specify that behavior precisely.
+
+Historical restoration: HTML 4.01 section 11.3.2 documents align=char,
+char and charoff. These are not invented HSML syntax. In the terminal
+profile align on cell/column/group/row chooses character alignment;
+char selects the first occurrence and charoff supplies a position from
+the left interior margin. Without charoff, use a shared column axis.
+A line without the character ends at that axis where space permits.
+The current terminal default is a period, not locale-sensitive. Pixel
+lengths are converted to columns; percent offsets are relative to cell
+interior width. When the position does not fit, preserve text rather
+than clip it. Inner ordinary alignment overrides the inherited axis.
+Per-descendant character/offset selection, locale defaults, RTL and
+exact intrinsic sizing are not complete. External visual support for
+these historical attributes is unverified (not presumed removed).
+A trailing zero colspan in an implicit group spans its measured remaining
+columns; malformed/conflicting spans keep a bounded fallback.
+Historical source: https://www.w3.org/TR/html401/struct/tables.html#h-11.3.2
 
 Examples of table options:
   <table border="2" bordercolor="navy" cellpadding="6" cellspacing="0"
@@ -353,6 +377,14 @@ compact       ul, ol, dl, dir; compact list   ? ? ? ?   U
 Attribute     Where / intended behavior       C E F S   Ev
 -----------------------------------------------------------------------
 href          a, area; destination URL       Y Y Y Y   G
+href          link; relationship URL        ? ? ? ?   U
+rel           link; forward relationships    ? ? ? ?   U
+rev           link; reverse relationships    ? ? ? ?   U
+target        link; browsing context         ? ? ? ?   U
+hreflang      link; resource language hint   ? ? ? ?   U
+type          link; resource media type hint ? ? ? ?   U
+media         link; presentation medium hint ? ? ? ?  U
+charset       link; resource encoding hint   ? ? ? ?   U
 name          a; legacy fragment destination  L L L L   G
 src           img, audio, video, source,
               track; resource URL             Y Y Y Y   G
@@ -465,7 +497,7 @@ A compatible first-stage document uses <!DOCTYPE html>, <html>,
 is proposed for filenames, but the server can send HTML-compatible
 HSML as Content-Type: text/html; charset=UTF-8. This allows current
 browsers to render the shared subset. Native delivery uses hsml:// or hsmls://, HSML/1.0 and text/hsml; charset=UTF-8.
-See HSML-TRANSFER-REFERENCE-0.6.txt for native framing, TLS and limits.
+See HSML-TRANSFER-REFERENCE-0.9.txt for native framing, TLS and limits.
 HSMLS is native TLS; HSML is plaintext. This transport-note revision
 changes no markup inventory, compatibility classifications or grammar.
 
@@ -600,4 +632,214 @@ individual records, and G rows are preliminary mainstream-support
 entries. Historical compatibility records for several discontinued
 elements require additional research. No browser was executed.
 ======================================================================
-END OF DRAFT 0.2
+END OF ORIGINAL DRAFT 0.2 (historical section)
+
+HISTORICAL PARAGRAPH END TAGS (0.5 increment)
+=============================================
+A paragraph contains inline content. In the current recovery profile,
+a following ISINDEX or NOFRAMES start ends an immediately open P, just
+as other recognized block starts do. Explicit adjacent COLGROUPs can
+omit their end tags: each is a separate group of columns. Authors may
+write explicit ends for clarity. This records existing historical syntax
+and a bounded parser correction; it does not define full SGML validation
+or grant new syntax. The browser still has terminal-specific limitations.
+Historical evidence: https://www.w3.org/TR/html401/struct/text.html#h-9.3.1
+https://www.w3.org/TR/html401/struct/tables.html#h-11.2.4
+
+HISTORICAL DOCUMENT RELATIONSHIPS (0.6 increment)
+-------------------------------------------------
+HTML 4.01 section 12.3 (https://www.w3.org/TR/html401/struct/links.html)
+identifies LINK as leading HEAD metadata for resource relationships.
+The initial HSML terminal profile exposes a separate numbered navigation
+prelude, in source order, before rendered body content. In explicit or
+omitted leading HEAD, use a nonempty href and whitespace-separated,
+ASCII-case-insensitive rel and/or rev tokens. At least one token must
+be present; every token must belong to this navigation subset:
+  alternate start next prev contents index glossary copyright chapter
+  section subsection appendix help bookmark
+Previous and ToC are historical aliases for prev and contents. Normalize
+them before deduplication in each direction. A single LINK produces one action. Display every distinct supported REL
+and REV token in first-occurrence order within each direction, using
+canonical lowercase labels. Repetitions, including case variants, do
+not repeat a label. If both directions occur, display REL before the
+number and REV after the number in a separately labeled reverse group.
+A reverse-only LINK uses the reverse-document label. Both directions
+describe the same authored href; no additional action, automatic traversal
+or inference of a different destination is implied. Unknown tokens, stylesheet relations
+(including alternate stylesheet), empty href, hidden nodes or hidden
+HEAD and body/late/nested LINK elements are not exposed. Existing URL
+length, document size, rendering and action limits apply; the reference
+browser caps this metadata prelude at 64 actions. The document's BASE
+href and target, explicit LINK target and current-context restrictions
+apply as for ordinary A/AREA navigation. A blocked destination remains
+an explicit action that reports a refusal rather than fetching. Authors
+can still provide ordinary A links for readers lacking LINK navigation.
+No automatic fetch, refresh, CSS, prefetch, embedding, scripting, media
+selection, charset conversion or independent frame context is introduced.
+The reference browser displays TITLE, HREFLANG, TYPE, MEDIA and CHARSET as
+separately labeled advisory text after the numbered action. Whitespace
+is collapsed; each decoded value is limited to its first 96 Unicode
+scalars (including whitespace), with an ASCII ellipsis if clipped.
+Empty normalized values are omitted. The display decoder replaces
+malformed UTF-8 and terminal control bytes; this is not a spoofing filter.
+Hints are unverified author statements, never used to select or validate
+resources, language, charset or media. The fetched Content-Type remains
+subject to ordinary validation, even when a hint disagrees. Custom or
+active relationships, independent frame contexts and external browser
+comparison remain open.
+
+Example (chapter navigation; targets are relative to the document):
+
+  <html>
+  <head>
+    <title>Chapter Two</title>
+    <link rel="prev" href="chapter1.hsml">
+    <link rel="next" href="chapter3.hsml" title="Chapter Three">
+    <link rel="index" href="index.hsml">
+  </head>
+  <body>
+    <h1>Chapter Two</h1>
+    <p>Read at your own pace.</p>
+  </body>
+  </html>
+
+The reader chooses a numbered relationship or a regular body link.
+Simply displaying Chapter Two requests none of the three destinations.
+
+NUMERIC LAYOUT ATTRIBUTE RECOVERY (0.9 increment)
+-------------------------------------------------
+In the reference terminal reader, list START and VALUE, table BORDER
+and COL/COLGROUP SPAN, HR SIZE and legacy SPACER integer fields consume a complete
+signed decimal token with surrounding ASCII whitespace permitted.
+An absent, digitless or malformed token uses the field's existing
+default or inherited value; a valid extreme integer is clamped to the
+field's existing range. OL START and LI VALUE use -1000000..1000000.
+For example, START=" 12 " starts at 12, while VALUE="99%" does not
+change the next list ordinal. No suffix is accepted for integer fields.
+
+Horizontal WIDTH uses a decimal pixel length or one attached percent
+sign; surrounding ASCII whitespace is permitted. The terminal profile
+maps pixels to columns at eight pixels per column and percentages to
+available columns. Zero is clamped to one column before the existing
+layout constraints. Negative or greater-than-100000 lengths and
+malformed tokens retain the existing width default. Relative COL and
+COLGROUP weights (N*) retain their separately defined rules. Table
+HEIGHT uses a pixel count, at sixteen pixels per row, with its existing
+1024-row hint cap; percentage heights remain unsupported. Intrinsic
+layout, minimum cell sizes and work caps still apply.
+
+CELLPADDING and CELLSPACING still use the bounded pixel approximation
+for complete pixel or percentage tokens; 8% is treated as the same
+hint as 8, not as actual proportional spacing. Orientation-specific
+percentage spacing is an outstanding requirement, not an implemented
+feature. Invalid suffixes such as 8%junk now use the default. This is
+explicit terminal recovery policy, not a claim of complete historical
+SGML validation or exact graphical geometry. No new syntax is admitted.
+
+PERCENTAGE CELL PADDING (0.10 increment)
+---------------------------------------
+This supersedes the CELLPADDING percentage approximation in draft 0.9.
+Following HTML 4.01 section 11.3.3, a percentage represents the combined
+opposing margins. In the terminal profile, each horizontal margin is
+floor(cell span width * percentage / 200) columns, and each vertical
+margin is floor(final cell span height * percentage / 200) rows. Values
+are clamped to 0..100 percent. At most four columns and two rows per side
+are used; padding yields to the existing two-column minimum interior
+and to already laid-out content. Spans include crossed inter-track gaps.
+Intrinsic width and height preferences use a bounded estimate of the
+space needed by content and padding, rather than an iterative layout
+solver. Rounding, caps and content preservation may reduce the requested
+proportion. Pixel padding is unchanged. CELLSPACING percentages retain
+the pixel approximation of draft 0.9; exact external browser geometry
+and percentage heights remain open. No syntax or resource caps change.
+Example: a 38-column cell with CELLPADDING=20% uses three columns per
+side; a ten-row cell uses one row per side, subject to content fitting.
+Historical reference: https://www.w3.org/TR/html401/struct/tables.html#h-11.3.3
+
+NUMERIC FORM ATTRIBUTES (browser 0.1.34)
+Quoted numeric SIZE, ROWS, COLS, MAXLENGTH and TABINDEX accept surrounding
+ASCII markup whitespace (space, tab, CR, LF, form feed). Consume a full
+decimal token; reject empty, digitless, interior whitespace, suffix junk,
+non-ASCII digits and long overflow. SIZE/ROWS/COLS and TABINDEX accept an
+optional attached sign. Nonpositive dimensions fall back to their current
+defaults; positive representable hints retain the 240-column / 40-row caps.
+MAXLENGTH accepts unsigned decimal including zero, caps at the existing
+8192-byte field limit and counts Unicode scalars on edits, not terminal
+columns or bytes. Initial values are not truncated by MAXLENGTH. Invalid
+MAXLENGTH uses the default cap. TABINDEX retains the signed -32768..32767
+range, default zero for invalid/out-of-range values; negative values are
+excluded from sequential focus, not all explicit actions. The terminal
+approximation and transmission/consent policy are otherwise unchanged.
+
+PERCENTAGE CELLSPACING (browser 0.1.35)
+----------------------------------
+HSML uses bounded terminal gaps between adjacent tracks and at the four
+table edges. Horizontal gaps are floor(width budget * percent / 100),
+up to four columns. The width budget is the table width hint resolved
+against the containing layout, or the available width for an automatic
+table. Shrink the gap uniformly if needed to leave two columns per
+track. A borderless interior still has at least one separator column.
+
+Vertical gaps use the larger of the natural pre-gap grid height and the
+supported pixel height hint. Each gap is floor(height * percent / 100),
+up to two rows. A caption sits outside the grid. Spans include crossed
+interior gaps. Rules and outer frame lines have their own positions.
+Percentage values clamp to 0..100. Existing integer pixel spacing and
+malformed-value fallback continue to use the prior layout.
+
+Example: at a width budget of 40 columns and a height hint of 320 pixels
+(20 rows), CELLSPACING='5%' requests two columns and one row per gap.
+This is HSML's terminal sizing policy. HTML 4.01 section 11.3.3 describes
+the placement of the gaps. Historical browser geometry remains unverified.
+https://www.w3.org/TR/html401/struct/tables.html#h-11.3.3
+
+Historical document link names (browser 0.1.36)
+
+In leading HEAD metadata, Previous is a synonym for prev, and ToC is a
+synonym for contents. Both spellings work in REL and REV and ignore
+ASCII letter case. Aliases and their canonical names share a single
+label per direction. Other tokens in the same list still need to be
+recognized navigation relations.
+
+For example, <link rel="ToC contents" rev="Previous" href="book.hsml">
+appears as "Document link: contents [1] [reverse: prev]" when it is the
+first action. Selecting 1 follows the authored href. Displaying the page
+does not fetch book.hsml. HEAD profile-defined relations remain open.
+Historical source: HTML 4.01 section 6.12, Link types.
+https://www.w3.org/TR/html401/types.html#type-links
+
+Image submit controls (browser 0.1.37)
+
+An enabled INPUT TYPE=image appears as a numbered submit control. Supply
+ALT text for the action, for example:
+
+  <input type="image" name="find" alt="Search the catalog">
+
+Keyboard activation uses the origin (0,0). The review contains find.x=0
+and find.y=0 at the control's position among successful fields. Without
+a name the keys are x and y. VALUE contributes no separate entry. The
+same rule applies to GET, URL-encoded POST and multipart POST. Other
+image buttons and disabled buttons contribute no entries. Numbered
+activation and the form menu use the same confirmation prompt.
+The terminal does not retrieve SRC or offer point selection on a graphic.
+An existing LABEL association still supplies the model's accessible label.
+
+Frame navigation in the terminal (browser 0.1.38)
+
+FRAME SRC and LONGDESC are separate numbered destinations. Use TITLE
+to give the frame a readable caption. A missing or blank TITLE falls
+back to NAME, then to the word "frame". Whitespace in captions collapses.
+
+  <frame title="Reading room" name="reader" src="book.hsml"
+         longdesc="about-the-book.hsml">
+
+As the first frame this displays:
+  [Reading room][1] Frame description[2]
+
+The reader can open the description before visiting the frame itself.
+A LONGDESC is available even when SRC is absent. Relative addresses use
+the document BASE URL. Merely reading a frameset retrieves neither
+destination. Selection opens the resource in the current view. Back
+returns to the frameset. Nested frames and NOFRAMES content retain
+document order. Separate panes and navigation into a named frame
+remain outside the implemented terminal profile.

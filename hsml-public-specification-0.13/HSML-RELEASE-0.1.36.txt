@@ -1,0 +1,22 @@
+Browser 0.1.36 / markup reference 0.13 / public specification set 0.11
+English early alpha, December 1, 2026. Paired server 0.1.19-r7.
+
+A leading LINK can use Previous for prev and ToC for contents in either
+REL or REV. Alias matching uses whole tokens before the existing
+canonical-name duplicate check. Display preserves first-occurrence order
+within each direction. A single LINK produces at most one numbered action.
+
+The new regression fails with the old renderer. The new renderer passes
+mixed-case, duplicate, near-match and direction checks. The terminal
+integration test observes a single page request on dump and a single
+BASE-relative destination request on explicit activation.
+
+Linux x86_64: full browser check-all passed with regular GCC C99 and
+GCC AddressSanitizer/UndefinedBehaviorSanitizer builds. Leak detection
+disabled. Paired server: 277 assertions and 200 malformed-request
+trials. Native TLS: 44 assertions. GCC -fanalyzer on src/render.c
+completed without diagnostics. All 155 browser source-map entries
+verified. Logs in the browser doc/review-0.1.36 directory.
+
+Native OpenBSD verification, custom HEAD profile relations, historical
+browser comparisons and named frame contexts remain open.

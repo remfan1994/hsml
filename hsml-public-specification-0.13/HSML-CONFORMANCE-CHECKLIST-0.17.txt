@@ -1,0 +1,319 @@
+HSML TARGETED CONFORMANCE AND SECURITY CHECKLIST 0.17
+Browser 0.1.38 / server source 0.1.19-r7 - EARLY ALPHA - UNDER DEVELOPMENT
+Original HSML text distributed under IALA Version 3 (see LICENSE).
+
+Purpose: track observed behavior separately from syntax inventory. A test
+of one case is not proof of every valid combination. This is a starting
+attribute-and-behavior matrix, NOT a completed HTML conformance matrix.
+
+PASS = a named automated test exercises the stated behavior at its scope.
+PART = test covers the stated restricted/terminal behavior, not parity.
+OPEN = not yet restored or no sufficiently specific regression.
+X = deliberately outside the project restrictions for this phase.
+The complete 91-name inventory is HSML-HISTORICAL-ELEMENT-AUDIT-0.19.txt.
+
+HISTORICAL FORMS / METADATA (tests in browser package)
+Rule / attribute                     State  Direct test and observed scope
+-------------------------------------------------------------------------
+BASE href                            PASS   historical-parser.c: leading
+                                            explicit/implicit HEAD, first
+                                            href, late BASE ignored.
+BASE target, FORM target             PART   historical-parser.c: inherited
+                                            named target, explicit _self,
+                                            empty override, omitted HEAD,
+                                            late BASE, inherited size cap.
+                                            forms.py: refusal before send,
+                                            _self reviewed POST wire bytes.
+A/AREA target, inherited BASE       PART   historical-parser.c: explicit
+                                            precedence, empty override,
+                                            _self/_parent/_top; named and
+                                            _blank refused. integration.py:
+                                            verify no request, explicit open.
+Top-level reserved FORM targets      PASS   forms.py: reviewed _parent/_top
+                                            submissions; exact wire bytes.
+Named frames and new windows         OPEN   no independent contexts yet.
+Native destination port zero         PASS   security-unit.c: invalid port
+                                            refused before review.
+FORM action, relative BASE            PASS   forms.py: native relative POST;
+                                            fragment removed, explicit URL.
+FORM method GET/POST                 PASS   forms.py: native GET, POST,
+                                            HTTP POST, no silent replay.
+FORM enctype                         PART   forms.py: urlencoded and bounded
+                                            multipart, binary payloads;
+                                            broader encodings deferred.
+FORM accept-charset                  PART   UTF-8 only; no legacy conversion.
+FORM accept / INPUT accept           OPEN   not enforced as file type filter.
+INPUT text/password maxlength        PASS   forms-unit.c: edit rejection,
+                                            masked review, GET rejected.
+INPUT name/value/default on          PASS   forms-unit.c: exact bytes, empty
+                                            values, default on for checkbox
+                                            and radio, repeated names.
+INPUT radio, checked                 PASS   forms-unit.c: exclusivity within
+                                            form, distinct form groups,
+                                            initial values and Reset.
+INPUT checkbox, checked              PASS   forms-unit.c: independent toggle,
+                                            unchecked omitted, Reset.
+INPUT disabled / readonly            PASS   forms-unit.c: omit disabled,
+                                            include readonly, reject edits.
+INPUT hidden                         PASS   forms-unit.c, forms.py: included
+                                            in review and exact wire bytes.
+INPUT submit / BUTTON default submit PASS   forms-unit.c: activated named
+                                            submit only; button value, label.
+INPUT reset / BUTTON reset           PASS   forms-unit.c: restore defaults;
+                                            reset/ordinary buttons omitted.
+INPUT image                          PART   keyboard origin coordinates; graphical point selection open.
+INPUT file                           PART   forms.py: explicit snapshot,
+                                            no markup-driven local read,
+                                            symlink refusal, filename privacy.
+SELECT multiple / OPTION selected    PASS   forms-unit.c: order, repeat name,
+                                            default value, selected choices.
+OPTION disabled / OPTGROUP disabled  PASS   forms-unit.c: disabled choices
+                                            omitted, inherited disable.
+OPTION label versus value            PASS   forms-unit.c: display label not
+                                            substituted for wire value.
+INPUT size, SELECT size, rows/cols    PART   forms-unit.c, forms.py: model
+                                            dimensions/live display; cells
+                                            approximate historical geometry.
+TEXTAREA initial/reset/newlines      PASS   historical-parser.c: source-edge
+                                            breaks vs entity bytes, CRLF.
+LABEL for / id / accesskey           PART   forms-unit.c, forms.py: explicit
+                                            and implicit label association,
+                                            keyboard access; pointer/legend
+                                            semantics still incomplete.
+FIELDSET / LEGEND                    PART   forms-unit.c: conservative
+                                            disabled subtree; grouping.
+TABINDEX                             PART   forms.py: link/control order;
+                                            full historical focus audit open.
+ISINDEX prompt and unnamed query     PASS   forms-unit.c, historical-parser.c:
+                                            unnamed encoding, single action.
+Image/map geometry and multiframe    OPEN   intentionally deferred.
+CSS/script/plugin processing         X      no active execution supported.
+
+RENDERING COVERAGE (existing regression targets; not exhaustive)
+- check-historical-tables: row-group ordering, zero spans, group anchors,
+  horizontal/vertical precedence, column weights, character axes and offsets.
+- check-historical-style: font/basefont relative size, terminal intensity,
+  list markers, hanging indents, bounded compact spacing.
+- check-historical-parser: HEAD boundaries, optional endings, PRE/TEXTAREA
+  literal line breaks, ISINDEX uniqueness; broader SGML grammar open.
+- check-all also covers layout, entities, disclosures, accessibility and
+  both interactive interfaces. Images, frame panes, font-face and exact
+  intrinsic/graphical geometry remain incomplete. Test actual named
+  external browser versions separately; no new external-browser results.
+
+SECURITY CHECKS FROM 0.1.22 / 0.1.14 (server tests)
+- tests/check.py: with a live spool relocated beneath document root,
+  GET and HEAD of record and GET of spool path all return 404; POST /submit
+  returns 500 without new record; ordinary static document still served.
+  Changing spool mode to 0755 causes POST failure and no publication.
+  Existing tests cover stale lock, quota, byte preservation and framing.
+- tests/tls.py: after TLS startup, move the loaded test key into root;
+  GET and HEAD return 404. Also reject a hardlink and a directory-index
+  alias to that inode. Ordinary TLS retrieval still works. Tests use a
+  disposable local CA and key, never production credentials.
+- The guards protect the current daemon's known inode identities and
+  revalidate the opened spool. They do not recognize independent copies,
+  every replacement key, other daemons, mount/hardlink exposure in
+  general, or simultaneous malicious administrative topology changes.
+  Stop the daemon before changing private-resource layouts.
+- Read AUDIT-TOUR.txt section 20 for exact trust boundaries and ownership.
+
+REPRODUCE (ordinary user, local test data)
+  Browser: make; make check-all; make check-historical-parser
+  Server: make; make check-pair HSML_BROWSER=/absolute/path/to/hsml-browser
+          make check-tls HSML_BROWSER=/absolute/path/to/hsml-browser
+          make check-storage-failure
+See REPRODUCE.txt for sanitizer options. Source-level conformance work,
+independent security review, OS sandboxing and native OpenBSD retesting
+remain open. No new internationalization work, tags or wire syntax.
+
+ADDITIONAL SECURITY CHECKS (0.1.23 / 0.1.15)
+- tests/check.py: private record hardlink, HEAD and index alias refused;
+  regular public hardlinks and their original multiply-linked index also
+  refused. Single-link public index works again after alias deletion.
+- Static publication now rejects all regular files with st_nlink != 1
+  at the final descriptor check, including ordinary in-tree hardlinks.
+  No spool scan or new system call is needed. This does not protect an
+  independent copy, a singly-linked record moved into root, or concurrent
+  link-count changes. Use a dedicated trusted root and stop before moving
+  private material. The wire protocol is unchanged.
+- tests/security-unit.c: native explicit port zero is rejected before
+  consent, both encrypted and plaintext. A valid custom port is allowed.
+
+PARSER AND WIRE CONFORMANCE (0.1.24 / 0.1.16)
+Rule / boundary                      State  Test and observed scope
+-------------------------------------------------------------------------
+SGML comment close with whitespace   PASS   historical-parser.c: spaces,
+                                            CRLF, tab, inert form tags.
+Missing comment close                PASS   historical-parser.c: no trailing
+                                            interpretation; warning.
+Known text references without ';'    PART   historical-parser.c, parity.py:
+                                            whitespace/end-of-span recovery,
+                                            unknown names left literal.
+                                            Not general SGML RE normalization.
+Attribute and literal isolation      PASS   historical-parser.c: strict href,
+                                            title attr, XMP/plain source.
+TEXTAREA without ';'                 PASS   historical-parser.c: decoded
+                                            initial/reset values and wire bytes.
+Native Host structure                PASS   check.py: 7 allowed and 17
+                                            malformed ASCII authority cases.
+                                            Bracket IPv6 via inet_pton; port
+                                            1..65535; no lookup/routing.
+Document media type boundary         PASS   hsml.py, integration.py: reject
+                                            junk suffix and bad parameters.
+Document charset parameter           PASS   hsml.py, integration.py: reject
+                                            duplicate and unsupported values;
+                                            accept semicolon in quoted value.
+                                            No conversion or byte validation.
+
+The Host policy deliberately rejects unbracketed IPv6, IPv6 zone IDs and
+non-ASCII/escaped names. It is not DNS validation or authentication, and
+has no routing or redirect authority. The client rejects malformed media
+parameters even if a remote HTTP server previously worked; well-formed
+unknown parameters are ignored. No other transport changes. Old releases
+fail the new SGML comment, quoted media parameter and Host regressions.
+
+DECLARATION AND PRIVATE RECORD CHECKS (0.1.25 / 0.1.17)
+- historical-parser.c: quoted SYSTEM identifiers including greater-than
+  signs and markup-looking bytes remain inert; no form is constructed.
+  Unterminated quotes and unquoted internal subset brackets suppress the
+  remaining source with a warning. Quoted brackets and empty <!> work.
+  No external DTD retrieval, subset interpretation or SGML validation.
+- check.py: a linked existing spool record, mode-0644 existing record and
+  mode-0644 temporary entry each prevent publication; static retrieval
+  still works. Proper mode-0600 stale temporary data counts toward quota.
+  Quota accounting now rejects non-service-owned or multiply linked files
+  as well as previously refused nonregular entries. Owner check reviewed,
+  but no new independent wrong-owner test was run in this increment.
+- Repair only while all collectors are stopped. A crash after linkat may
+  leave a completed record and temporary hard link; reconcile carefully.
+  Not a guarantee against disclosure or simultaneous filesystem changes.
+
+EXACT NAME AND PUBLIC MODE CHECKS (0.1.26 / 0.1.18)
+- historical-parser.c: dotted element and attribute names, malformed
+  name punctuation, anonymous assignments and quote isolation; exact
+  HREF, ACTION, NAME and DISABLED matches, uppercase valid HREF,
+  ordinary terminal slash and unquoted URL value. Unknown containers
+  are not new language elements. No claim of complete SGML grammar.
+- check.py: single-link moved private record and index refused (GET
+  and HEAD); group-readable-only file refused; explicit public mode
+  permits retrieval. Old server serves the moved record, old parser
+  constructs unintended forms. Final opened descriptor must be regular,
+  single-link and have S_IROTH. No independent copy detection, ACL
+  evaluation or guarantee against concurrent changes.
+
+ADDITIONAL BOUNDARY CHECKS (0.1.27 / 0.1.19)
+Rule / boundary                      State  Direct test and observed scope
+-------------------------------------------------------------------------
+Omitted P before ISINDEX/NOFRAMES    PASS   historical-parser.c: sibling
+                                            nodes, no diagnostic.
+Adjacent COLGROUP omitted ends       PASS   historical-tables.c: separate
+                                            groups, column/group anchors;
+                                            preceding browser also passes.
+Percent escape structure in query    PASS   check.py: four invalid escapes
+                                            GET/HEAD; four valid opaque
+                                            queries; redirect preservation.
+No general URI grammar or full historical conformance claim.
+
+MEDIA PARAMETER CHECKS (0.1.28 / 0.1.19-r1)
+Rule / boundary                      State  Direct test and observed scope
+-------------------------------------------------------------------------
+Apostrophe in unknown token          PASS   hsml.py and integration.py:
+                                            accepts a leading apostrophe.
+Double-quoted charset escapes        PASS   hsml.py: UTF-8 and US-ASCII;
+                                            integration.py: UTF-8.
+Single-quoted charset spelling       PASS   hsml.py and integration.py:
+                                            unsupported label rejected.
+Unsupported escaped charset          PASS   hsml.py: latin1 rejected.
+Previous MIME, framing and form checks retained. This is not general
+HTTP conformance or actual UTF-8 validation of every response byte.
+Server 0.1.19-r1 changes comments and documentation, not runtime behavior.
+
+DOCUMENT RELATIONSHIP NAVIGATION (0.1.29)
+-----------------------------------------
+LINK rel/rev                  PART   historical-parser.c: supported
+                                     token subset; visible action order;
+                                     hidden/late/unknown/mixed excluded;
+                                     64 cap; inherited/explicit target.
+LINK explicit retrieval       PASS   integration.py: dump/start only
+                                     page requested; named target and
+                                     file scheme refused; explicit
+                                     BASE-relative GET; body link intact.
+LINK advisory metadata hints  PART   historical-parser.c: title, hreflang,
+                                     type, media; normalization, control
+                                     replacement and 96-scalar cap.
+                                     integration.py: display only; actual
+                                     retrieval independent of hints.
+Full relationship semantics   OPEN   additional tokens/meaning unresolved.
+Stylesheet/active processing  X      no automatic request or execution.
+
+MULTIPLE LINK RELATIONSHIPS (0.1.31)
+-----------------------------------
+REL and REV together          PASS   historical-parser.c: distinct
+                                     canonical tokens, source order per
+                                     direction, duplicates suppressed,
+                                     one action, reverse-only label,
+                                     unknown mixtures inactive, 8 columns.
+LINK CHARSET                  PART   historical-parser.c and integration.py:
+                                     display-only hint; conflicting declared
+                                     media type/charset do not override the
+                                     supported actual response.
+Additional/custom relations, graphical behavior and independent frame
+contexts remain open; no automatic retrieval or active resource handling.
+
+HISTORICAL NUMERIC ATTRIBUTES (0.1.32)
+Rule / boundary                      State  Test and observed scope
+-------------------------------------------------------------------------
+OL START, LI VALUE                   PASS   historical-style.c: whitespace,
+                                            digitless/percent/junk fallback,
+                                            negative and clamped ordinals.
+HR WIDTH, SIZE                       PASS   historical-style.c: pixel/%
+                                            width, invalid suffix fallback.
+TABLE/COL WIDTH, TABLE HEIGHT        PASS   historical-tables.c: quoted
+                                            whitespace and bad COL token;
+                                            existing terminal sizing only.
+BORDER, CELLPADDING, CELLSPACING      PART   historical-tables.c: malformed
+                                            suffix default, exact numeric
+                                            spacing; percent treated as px.
+Proportional padding and spacing     OPEN   orientation-specific geometry.
+
+HISTORICAL CELL PADDING (0.1.33; supersedes padding portion of 0.1.32)
+Rule / boundary                      State  Test and observed scope
+-------------------------------------------------------------------------
+Percentage CELLPADDING               PART   historical-tables.c: floor of
+                                            half percentage per allocated
+                                            cell dimension, bounded caps.
+                                            Width/height, relative tracks,
+                                            spans and link/anchor offsets.
+                                            Widths 5..240 and huge values.
+Pixel CELLPADDING / bad suffix       PASS   historical-tables.c: existing
+                                            pixel and default paths.
+Percentage CELLSPACING               OPEN   still bounded pixel estimate;
+                                            exact geometry not established.
+
+NUMERIC FORM ATTRIBUTES (0.1.34)
+--------------------------------
+PASS: forms-unit.c asserts complete decimal tokens, surrounding ASCII
+markup whitespace, malformed/overflow fallback, dimension and focus
+bounds, explicit zero MAXLENGTH, rejected edit preserves prior value.
+PASS: forms.py uses quoted surrounding whitespace for positive and
+negative TABINDEX and verifies live terminal focus/resize and submission.
+PART: geometric dimensions and legacy focus behavior remain restricted
+to the existing terminal profile; no broader form parity is claimed.
+
+Percentage CELLSPACING now uses bounded horizontal and vertical gaps,
+including frame margins. See markup reference 0.12. The named regression
+in tests/historical-tables.c checks widths 20, 40, 80 and 160, a height
+hint, the outer frame and narrow-width recovery. Earlier entries below
+version 0.1.35 describe their respective historical revisions.
+
+0.1.36 increment: Previous and ToC in leading LINK REL and REV.
+See markup reference 0.13, tests/historical-parser.c and tests/integration.py.
+The latter observes the requests before and after explicit activation.
+
+0.1.37 increment: keyboard image submit controls. See historical form
+profile 0.10, markup reference 0.14 and the regressions in forms-unit.c
+and forms.py under browser tests/.
+
+0.1.38 increment: FRAME TITLE, NAME fallback and LONGDESC. See markup
+reference 0.15 and the frame navigation fixture in tests/integration.py.
